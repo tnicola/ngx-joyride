@@ -6,6 +6,8 @@ export class JoyrideOptions {
     waitingTime?: number;
     stepDefaultPosition?: string;
     themeColor?: string;
+    backdropColor?: string;
+    scrollOffset?: number;
     showCounter?: boolean;
     showPrevButton?: boolean;
     customTexts?: CustomTexts;

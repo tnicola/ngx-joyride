@@ -170,22 +170,59 @@ export class JoyrideStepService implements IJoyrideStepService {
         if (this.currentStep) this.stepDrawerService.remove(this.currentStep);
     }
 
-    private scrollIfStepAndTargetAreNotVisible() {
-        this.scrollWhenTargetOrStepAreHiddenBottom();
-        this.scrollWhenTargetOrStepAreHiddenTop();
+    private getCurrentScrollY(): number {
+        const win = this.DOMService.getNativeWindow();
+        if (typeof win.scrollY === 'number') return win.scrollY;
+        if (typeof win.pageYOffset === 'number') return win.pageYOffset;
+        return this.winTopPosition;
     }
 
-    private scrollWhenTargetOrStepAreHiddenBottom() {
-        let totalTargetBottom = this.getMaxTargetAndStepBottomPosition();
-        if (totalTargetBottom > this.winBottomPosition) {
-            this.DOMService.getNativeWindow().scrollBy(0, totalTargetBottom - this.winBottomPosition);
+    private scrollIfStepAndTargetAreNotVisible() {
+        const totalTargetTop = this.getMaxTargetAndStepTopPosition();
+        const totalTargetBottom = this.getMaxTargetAndStepBottomPosition();
+        if (totalTargetTop == null || totalTargetBottom == null) {
+            return;
+        }
+
+        const win = this.DOMService.getNativeWindow();
+        const scrollOffset = this.optionsService.getScrollOffset() || 0;
+        const viewportTop = this.getCurrentScrollY();
+        const viewportBottom = viewportTop + win.innerHeight - SCROLLBAR_SIZE;
+        const visibleTop = viewportTop + scrollOffset;
+
+        let scrollDelta = 0;
+        if (totalTargetBottom > viewportBottom) {
+            scrollDelta = totalTargetBottom - viewportBottom;
+            if (this.currentStep.position === 'top' && totalTargetTop - scrollDelta < visibleTop) {
+                scrollDelta = totalTargetTop - visibleTop;
+            }
+        } else if (totalTargetTop < visibleTop) {
+            scrollDelta = totalTargetTop - visibleTop;
+        }
+
+        if (scrollDelta !== 0) {
+            this.scrollWindowBy(scrollDelta);
         }
     }
 
-    private scrollWhenTargetOrStepAreHiddenTop() {
-        let totalTargetTop = this.getMaxTargetAndStepTopPosition();
-        if (totalTargetTop < this.winTopPosition) {
-            this.DOMService.getNativeWindow().scrollBy(0, totalTargetTop - this.winTopPosition);
+    private scrollWindowBy(deltaY: number) {
+        const win = this.DOMService.getNativeWindow();
+        if (!win || typeof win.scrollBy !== 'function') {
+            return;
+        }
+        try {
+            win.scrollBy({ top: deltaY, left: 0, behavior: 'instant' as ScrollBehavior });
+        } catch {
+            const doc = this.DOMService.getNativeDocument();
+            const docEl = doc && doc.documentElement;
+            const prevBehavior = docEl && docEl.style ? docEl.style.scrollBehavior : undefined;
+            if (docEl && docEl.style) {
+                docEl.style.scrollBehavior = 'auto';
+            }
+            win.scrollBy(0, deltaY);
+            if (docEl && docEl.style) {
+                docEl.style.scrollBehavior = prevBehavior || '';
+            }
         }
     }
 

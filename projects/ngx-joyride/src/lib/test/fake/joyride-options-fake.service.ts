@@ -14,5 +14,6 @@ export class JoyrideOptionsServiceFake implements IJoyrideOptionsService {
     getStepsOrder: jasmine.Spy = jasmine.createSpy('getStepsOrder');
     getFirstStep: jasmine.Spy = jasmine.createSpy('getFirstStep');
     getWaitingTime: jasmine.Spy = jasmine.createSpy('getWaitingTime');
+    getScrollOffset: jasmine.Spy = jasmine.createSpy('getScrollOffset');
     getCustomTexts: jasmine.Spy = jasmine.createSpy('getCustomTexts');
 }
