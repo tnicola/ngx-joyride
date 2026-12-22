@@ -223,8 +223,8 @@
   <section id="showcase" class="section section--tight">
     <div class="container">
       <div class="section-head">
-        <h2>Try it inside a real multi-route app</h2>
-        <p>The frame below runs real Angular Router views. Starting the full tour automatically navigates between Overview, Analytics, and Settings.</p>
+        <h2>See it in a real multi-route app</h2>
+        <p>The frame below runs real Angular Router views. Starting the full tour navigates across Issues, Activity, and Settings automatically.</p>
       </div>
 
       <div class="browser-frame">
@@ -237,7 +237,7 @@
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            <span>acme.app/#/{{ activeRoutePath }}</span>
+            <span>fieldwork.dev/#/{{ activeRoutePath }}</span>
           </div>
           <button
             type="button"
@@ -245,34 +245,43 @@
             [style.color]="config.themeColor"
             (click)="config.startFullTour()"
           >
-            Guide me →
+            Take tour →
           </button>
         </div>
 
         <div class="app-shell">
           <aside class="app-sidebar">
             <div class="app-workspace">
-              <span class="app-workspace__avatar" [style.background]="config.themeColor">A</span>
+              <span class="app-workspace__avatar" [style.background]="config.themeColor">F</span>
               <div>
-                <div class="app-workspace__name">Acme Workspace</div>
-                <div class="app-workspace__plan">Pro plan</div>
+                <div class="app-workspace__name">Fieldwork</div>
+                <div class="app-workspace__plan">Web Platform</div>
               </div>
             </div>
 
             <nav class="app-tabs" aria-label="Demo workspace routes">
               <a routerLink="/overview" routerLinkActive="app-tab--active" class="app-tab">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
-                Overview
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M9 12l2 2 4-4"></path></svg>
+                <span>Issues</span>
+                <span class="app-tab__badge">5</span>
               </a>
               <a routerLink="/analytics" routerLinkActive="app-tab--active" class="app-tab">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
-                Analytics
+                <span>Activity</span>
               </a>
               <a routerLink="/settings" routerLinkActive="app-tab--active" class="app-tab">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
-                Settings
+                <span>Settings</span>
               </a>
             </nav>
+
+            <div class="app-user">
+              <span class="app-user__avatar">NT</span>
+              <div>
+                <div class="app-user__name">Nicola T.</div>
+                <div class="app-user__meta">Munich</div>
+              </div>
+            </div>
           </aside>
 
           <div class="app-main">
@@ -310,7 +319,7 @@
   <section id="features" class="section">
     <div class="container">
       <div class="section-head">
-        <h2>Everything you need, nothing you don't</h2>
+        <h2>Built for real Angular apps</h2>
         <p>Lightweight, predictable building blocks designed to fit natively inside any Angular app.</p>
       </div>
 

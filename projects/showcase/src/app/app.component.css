@@ -610,34 +610,38 @@
 .app-sidebar {
   border-right: 1px solid var(--border);
   background: #fcfcfd;
-  padding: 20px 14px;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
 }
 
 .app-workspace {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 8px 18px;
-  margin-bottom: 14px;
+  padding: 0 8px 16px;
+  margin-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
 
 .app-workspace__avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   color: #ffffff;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 800;
+  font-size: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .app-workspace__name {
   font-size: 13px;
   font-weight: 700;
   color: var(--text-primary);
+  line-height: 1.25;
 }
 
 .app-workspace__plan {
@@ -648,20 +652,32 @@
 .app-tabs {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  flex: 1;
 }
 
 .app-tab {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 9px 10px;
-  border-radius: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
   text-decoration: none;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   transition: background 0.15s ease, color 0.15s ease;
+}
+
+.app-tab__badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  background: #e2e8f0;
+  padding: 1px 6px;
+  border-radius: 999px;
 }
 
 .app-tab:hover {
@@ -673,6 +689,41 @@
   background: var(--bg-subtle);
   color: var(--text-primary);
   font-weight: 600;
+}
+
+.app-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 8px 2px;
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.app-user__avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.app-user__name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.app-user__meta {
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
 .app-main {
@@ -908,6 +959,10 @@
   .app-tabs {
     flex-direction: row;
     overflow-x: auto;
+  }
+
+  .app-user {
+    display: none;
   }
 
   .features-grid {

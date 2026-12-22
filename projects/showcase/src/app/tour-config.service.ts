@@ -84,9 +84,9 @@ export class TourConfigService {
   startFullTour(): void {
     const steps = [
       'playgroundCard@overview',
-      'kpiRevenue@overview',
-      'customCard@overview',
-      'analyticsChart@analytics',
+      'issueRow@overview',
+      'newIssueBtn@overview',
+      'velocityChart@analytics',
       'settingsSave@settings',
       'finishModal@overview'
     ];
@@ -106,11 +106,11 @@ export class TourConfigService {
   startCustomTemplateDemo(): void {
     if (this.router.url !== '/overview') {
       this.router.navigate(['/overview']).then(() => {
-        setTimeout(() => this.runTour(['customCard@overview'], 'Custom template step'), 120);
+        setTimeout(() => this.runTour(['newIssueBtn@overview'], 'Custom template step'), 120);
       });
       return;
     }
-    this.runTour(['customCard@overview'], 'Custom template step');
+    this.runTour(['newIssueBtn@overview'], 'Custom template step');
   }
 
   getGeneratedCode(): string {
@@ -118,9 +118,9 @@ export class TourConfigService {
       `this.joyrideService.startTour({`,
       `  steps: [`,
       `    'playgroundCard@overview',`,
-      `    'kpiRevenue@overview',`,
-      `    'customCard@overview',`,
-      `    'analyticsChart@analytics',`,
+      `    'issueRow@overview',`,
+      `    'newIssueBtn@overview',`,
+      `    'velocityChart@analytics',`,
       `    'settingsSave@settings',`,
       `    'finishModal@overview',`,
       `  ],`,
