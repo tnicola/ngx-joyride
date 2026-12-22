@@ -278,6 +278,7 @@
 /* Sections */
 .section {
   padding: 64px 0 28px;
+  scroll-margin-top: 72px;
 }
 
 .section--tight {
@@ -320,6 +321,16 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.playground__highlight-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 12px;
+  margin: -12px -12px -4px;
+  border-radius: 10px;
+  background: var(--bg-surface);
 }
 
 .control-group {

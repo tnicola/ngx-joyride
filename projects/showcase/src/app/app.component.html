@@ -108,51 +108,52 @@
         <p>Configure options live, copy the exact TypeScript call, and launch the tour on the real Angular app below.</p>
       </div>
 
-      <div
-        class="playground"
-        joyrideStep="playgroundCard"
-        title="Configure tours in real time"
-        text="Every toggle here updates the TypeScript snippet on the right and styles this very popover."
-        stepPosition="bottom"
-      >
+      <div class="playground">
         <div class="playground__controls">
-          <div class="control-group">
-            <label class="control-label">Theme color</label>
-            <div class="swatch-row">
-              <button
-                *ngFor="let swatch of swatches"
-                type="button"
-                class="swatch"
-                [class.swatch--active]="config.themeColor.toLowerCase() === swatch.hex"
-                [style.background]="swatch.hex"
-                [title]="swatch.name"
-                [attr.aria-label]="'Use ' + swatch.name + ' theme color'"
-                (click)="selectSwatch(swatch.hex)"
-              ></button>
-              <label class="swatch-custom" title="Pick custom color">
-                <input
-                  type="color"
-                  [(ngModel)]="config.themeColor"
-                  aria-label="Custom theme color"
-                />
-                <span>{{ config.themeColor }}</span>
-              </label>
+          <div
+            class="playground__highlight-zone"
+            joyrideStep="playgroundCard"
+            title="Configure tours in real time"
+            text="Pick a theme color or step position here—the TypeScript snippet on the right and this live popover update together."
+          >
+            <div class="control-group">
+              <label class="control-label">Theme color</label>
+              <div class="swatch-row">
+                <button
+                  *ngFor="let swatch of swatches"
+                  type="button"
+                  class="swatch"
+                  [class.swatch--active]="config.themeColor.toLowerCase() === swatch.hex"
+                  [style.background]="swatch.hex"
+                  [title]="swatch.name"
+                  [attr.aria-label]="'Use ' + swatch.name + ' theme color'"
+                  (click)="selectSwatch(swatch.hex)"
+                ></button>
+                <label class="swatch-custom" title="Pick custom color">
+                  <input
+                    type="color"
+                    [(ngModel)]="config.themeColor"
+                    aria-label="Custom theme color"
+                  />
+                  <span>{{ config.themeColor }}</span>
+                </label>
+              </div>
             </div>
-          </div>
 
-          <div class="control-group">
-            <label class="control-label">Default step position</label>
-            <div class="segmented" role="group" aria-label="Default step position">
-              <button
-                *ngFor="let pos of positions"
-                type="button"
-                class="segmented__btn"
-                [class.segmented__btn--active]="config.stepDefaultPosition === pos"
-                [style.color]="config.stepDefaultPosition === pos ? config.themeColor : null"
-                (click)="selectPosition(pos)"
-              >
-                {{ pos }}
-              </button>
+            <div class="control-group">
+              <label class="control-label">Default step position</label>
+              <div class="segmented" role="group" aria-label="Default step position">
+                <button
+                  *ngFor="let pos of positions"
+                  type="button"
+                  class="segmented__btn"
+                  [class.segmented__btn--active]="config.stepDefaultPosition === pos"
+                  [style.color]="config.stepDefaultPosition === pos ? config.themeColor : null"
+                  (click)="selectPosition(pos)"
+                >
+                  {{ pos }}
+                </button>
+              </div>
             </div>
           </div>
 
