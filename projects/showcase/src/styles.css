@@ -24,10 +24,6 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   margin: 0;
   background-color: var(--bg-page);
@@ -50,6 +46,10 @@ select {
 }
 
 /* --- Modern ngx-joyride Popover Polish --- */
+.joyride-backdrop {
+  background-color: rgba(15, 23, 42, 0.52) !important;
+}
+
 .joyride-step__holder {
   font-family: var(--font-sans) !important;
   font-size: 14px !important;
@@ -90,14 +90,14 @@ select {
 }
 
 .joyride-step__body {
-  padding: 4px 0 16px 0 !important;
+  padding: 4px 0 12px 0 !important;
   color: #475569 !important;
   font-size: 14px !important;
   line-height: 1.55;
 }
 
 .joyride-step__footer {
-  padding: 12px 0 0 0 !important;
+  padding: 10px 0 0 0 !important;
   border-top: 1px solid #f1f5f9;
 }
 
