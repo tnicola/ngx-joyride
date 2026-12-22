@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve --port 4500",
     "build": "ng build demo --configuration production",
+    "build:showcase": "ng build ngx-joyride && ng build showcase --configuration production --base-href https://tnicola.github.io/ngx-joyride/",
     "test": "ng test",
     "test:unit": "ng test ngx-joyride --browsers=ChromeHeadless --watch=false",
     "test:unit:ci": "CHROME_BIN=/usr/bin/google-chrome ng test ngx-joyride --browsers=ChromeHeadless --watch=false --code-coverage=true",

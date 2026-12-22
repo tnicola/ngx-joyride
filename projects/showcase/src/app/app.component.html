@@ -1,0 +1,420 @@
+<header class="header">
+  <div class="container header__inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark" [style.background]="config.themeColor" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+      </span>
+      <span class="brand__name">ngx-joyride</span>
+      <span class="brand__version">v2.5</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="#playground">Playground</a>
+      <a href="#showcase">Live App</a>
+      <a href="#features">Features</a>
+      <a href="#quickstart">Quick Start</a>
+    </nav>
+
+    <div class="header__actions">
+      <a
+        class="icon-link"
+        href="https://github.com/tnicola/ngx-joyride"
+        target="_blank"
+        rel="noopener"
+        aria-label="GitHub repository"
+        title="GitHub"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .5C5.73.5.75 5.48.75 11.75c0 4.98 3.23 9.2 7.72 10.69.56.1.77-.24.77-.54 0-.27-.01-1.15-.02-2.09-3.14.68-3.8-1.33-3.8-1.33-.51-1.3-1.26-1.65-1.26-1.65-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.39-1.23.72-1.51-2.51-.29-5.15-1.25-5.15-5.58 0-1.23.44-2.24 1.16-3.03-.12-.29-.5-1.44.11-3 0 0 .95-.3 3.11 1.16a10.8 10.8 0 0 1 5.66 0c2.16-1.46 3.11-1.16 3.11-1.16.61 1.56.23 2.71.11 3 .72.79 1.16 1.8 1.16 3.03 0 4.34-2.64 5.29-5.16 5.57.41.35.77 1.04.77 2.1 0 1.52-.01 2.74-.01 3.11 0 .3.2.65.78.54A11.26 11.26 0 0 0 23.25 11.75C23.25 5.48 18.27.5 12 .5Z"/>
+        </svg>
+      </a>
+      <a
+        class="btn btn--ghost btn--sm"
+        href="https://www.npmjs.com/package/ngx-joyride"
+        target="_blank"
+        rel="noopener"
+      >npm</a>
+      <button
+        type="button"
+        class="btn btn--primary btn--sm"
+        [style.background]="config.themeColor"
+        (click)="config.startFullTour()"
+      >
+        Start Tour
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__glow" [style.background]="'radial-gradient(circle, ' + config.themeColor + '18 0%, transparent 70%)'"></div>
+    <div class="container hero__inner">
+      <div class="eyebrow">
+        <span class="eyebrow__dot" [style.background]="config.themeColor"></span>
+        Pure Angular · Zero heavy dependencies
+      </div>
+      <h1 class="hero__title">Guided product tours<br />for Angular.</h1>
+      <p class="hero__lead">
+        Highlight features, onboard new users, and walk through multi-route workflows with a single directive—no Bootstrap or jQuery required.
+      </p>
+
+      <div class="hero__cta">
+        <button
+          type="button"
+          class="btn btn--primary btn--lg"
+          [style.background]="config.themeColor"
+          (click)="config.startFullTour()"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          Start Interactive Tour
+        </button>
+
+        <button
+          type="button"
+          class="install-pill"
+          (click)="copyText(installCmd, 'install')"
+          [attr.aria-label]="'Copy ' + installCmd"
+        >
+          <span class="install-pill__prefix">$</span>
+          <code>{{ installCmd }}</code>
+          <span class="install-pill__action">{{ installCopied ? 'Copied!' : 'Copy' }}</span>
+        </button>
+      </div>
+
+      <div class="trust-strip">
+        <span><strong>35K+</strong> monthly npm downloads</span>
+        <span class="trust-sep">·</span>
+        <span><strong>MIT</strong> licensed</span>
+        <span class="trust-sep">·</span>
+        <span>Multi-route aware</span>
+        <span class="trust-sep">·</span>
+        <span>Custom Angular templates</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Playground -->
+  <section id="playground" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Interactive Playground</h2>
+        <p>Configure options live, copy the exact TypeScript call, and launch the tour on the real Angular app below.</p>
+      </div>
+
+      <div
+        class="playground"
+        joyrideStep="playgroundCard"
+        title="Configure tours in real time"
+        text="Every toggle here updates the TypeScript snippet on the right and styles this very popover."
+        stepPosition="bottom"
+      >
+        <div class="playground__controls">
+          <div class="control-group">
+            <label class="control-label">Theme color</label>
+            <div class="swatch-row">
+              <button
+                *ngFor="let swatch of swatches"
+                type="button"
+                class="swatch"
+                [class.swatch--active]="config.themeColor.toLowerCase() === swatch.hex"
+                [style.background]="swatch.hex"
+                [title]="swatch.name"
+                [attr.aria-label]="'Use ' + swatch.name + ' theme color'"
+                (click)="selectSwatch(swatch.hex)"
+              ></button>
+              <label class="swatch-custom" title="Pick custom color">
+                <input
+                  type="color"
+                  [(ngModel)]="config.themeColor"
+                  aria-label="Custom theme color"
+                />
+                <span>{{ config.themeColor }}</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">Default step position</label>
+            <div class="segmented" role="group" aria-label="Default step position">
+              <button
+                *ngFor="let pos of positions"
+                type="button"
+                class="segmented__btn"
+                [class.segmented__btn--active]="config.stepDefaultPosition === pos"
+                [style.color]="config.stepDefaultPosition === pos ? config.themeColor : null"
+                (click)="selectPosition(pos)"
+              >
+                {{ pos }}
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group control-group--toggles">
+            <label class="toggle-row">
+              <span>
+                <strong>Show step counter</strong>
+                <small>Displays "1 / 6" in the footer</small>
+              </span>
+              <input type="checkbox" class="toggle-input" [(ngModel)]="config.showCounter" />
+              <span class="toggle-track" [style.background]="config.showCounter ? config.themeColor : null"></span>
+            </label>
+
+            <label class="toggle-row">
+              <span>
+                <strong>Show "Prev" button</strong>
+                <small>Lets users step backwards</small>
+              </span>
+              <input type="checkbox" class="toggle-input" [(ngModel)]="config.showPrevButton" />
+              <span class="toggle-track" [style.background]="config.showPrevButton ? config.themeColor : null"></span>
+            </label>
+
+            <label class="toggle-row">
+              <span>
+                <strong>Custom button labels</strong>
+                <small>Back / Continue / Finish</small>
+              </span>
+              <input type="checkbox" class="toggle-input" [(ngModel)]="config.useCustomTexts" />
+              <span class="toggle-track" [style.background]="config.useCustomTexts ? config.themeColor : null"></span>
+            </label>
+          </div>
+
+          <div class="launch-row">
+            <button
+              type="button"
+              class="btn btn--primary btn--sm"
+              [style.background]="config.themeColor"
+              (click)="config.startFullTour()"
+            >
+              Run Full Tour
+            </button>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="config.startCustomTemplateDemo()">
+              Custom Template
+            </button>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="config.startCenteredDemo()">
+              Centered Step
+            </button>
+          </div>
+        </div>
+
+        <div class="playground__code">
+          <div class="code-header">
+            <div class="code-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="code-filename">app.component.ts</span>
+            <button type="button" class="code-copy" (click)="copyText(config.getGeneratedCode(), 'code')">
+              {{ codeCopied ? 'Copied!' : 'Copy' }}
+            </button>
+          </div>
+          <pre><code>{{ config.getGeneratedCode() }}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Embedded SaaS App Showcase -->
+  <section id="showcase" class="section section--tight">
+    <div class="container">
+      <div class="section-head">
+        <h2>Try it inside a real multi-route app</h2>
+        <p>The frame below runs real Angular Router views. Starting the full tour automatically navigates between Overview, Analytics, and Settings.</p>
+      </div>
+
+      <div class="browser-frame">
+        <div class="browser-chrome">
+          <div class="code-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="browser-url">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>acme.app/#/{{ activeRoutePath }}</span>
+          </div>
+          <button
+            type="button"
+            class="browser-tour-trigger"
+            [style.color]="config.themeColor"
+            (click)="config.startFullTour()"
+          >
+            Guide me →
+          </button>
+        </div>
+
+        <div class="app-shell">
+          <aside class="app-sidebar">
+            <div class="app-workspace">
+              <span class="app-workspace__avatar" [style.background]="config.themeColor">A</span>
+              <div>
+                <div class="app-workspace__name">Acme Workspace</div>
+                <div class="app-workspace__plan">Pro plan</div>
+              </div>
+            </div>
+
+            <nav class="app-tabs" aria-label="Demo workspace routes">
+              <a routerLink="/overview" routerLinkActive="app-tab--active" class="app-tab">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                Overview
+              </a>
+              <a routerLink="/analytics" routerLinkActive="app-tab--active" class="app-tab">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+                Analytics
+              </a>
+              <a routerLink="/settings" routerLinkActive="app-tab--active" class="app-tab">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
+                Settings
+              </a>
+            </nav>
+          </aside>
+
+          <div class="app-main">
+            <router-outlet></router-outlet>
+          </div>
+        </div>
+
+        <div class="event-bar">
+          <div class="event-bar__label">
+            <span class="event-dot" [style.background]="config.eventLog.length ? '#10b981' : '#94a3b8'"></span>
+            Tour events
+          </div>
+          <div class="event-bar__items" *ngIf="config.eventLog.length; else noEvents">
+            <span class="event-chip" *ngFor="let evt of config.eventLog">
+              <span class="event-chip__time">{{ evt.time }}</span>
+              <strong>{{ evt.label }}</strong>
+              {{ evt.detail }}
+            </span>
+          </div>
+          <ng-template #noEvents>
+            <span class="event-empty">Start any tour above to inspect live Observable lifecycle events.</span>
+          </ng-template>
+          <button
+            *ngIf="config.eventLog.length"
+            type="button"
+            class="event-clear"
+            (click)="config.clearEvents()"
+          >Clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Grid -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Everything you need, nothing you don't</h2>
+        <p>Lightweight, predictable building blocks designed to fit natively inside any Angular app.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon" [style.color]="config.themeColor" [style.background]="config.themeColor + '12'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          </div>
+          <h3>Zero heavy dependencies</h3>
+          <p>Written purely in Angular—no Bootstrap, Popper, or jQuery bloat added to your production bundle.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" [style.color]="config.themeColor" [style.background]="config.themeColor + '12'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M8.5 16.5 15.5 7.5"></path></svg>
+          </div>
+          <h3>Multi-route navigation</h3>
+          <p>Chain steps across different Angular Router pages effortlessly using <code>stepName&#64;route</code> syntax.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" [style.color]="config.themeColor" [style.background]="config.themeColor + '12'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </div>
+          <h3>Custom Angular templates</h3>
+          <p>Pass any <code>ng-template</code> into step bodies, buttons, or counters with full data binding.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" [style.color]="config.themeColor" [style.background]="config.themeColor + '12'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+          </div>
+          <h3>Auto-scroll &amp; smart placement</h3>
+          <p>Automatically scrolls targets into view and keeps popovers inside the viewport boundaries.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" [style.color]="config.themeColor" [style.background]="config.themeColor + '12'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+          </div>
+          <h3>Themeable &amp; configurable</h3>
+          <p>Customize theme color, default step placement, counters, previous button, and button copy globally.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" [style.color]="config.themeColor" [style.background]="config.themeColor + '12'">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          </div>
+          <h3>i18n &amp; Observable ready</h3>
+          <p>Titles, descriptions, and button labels accept either plain strings or RxJS Observables.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section id="quickstart" class="section section--tight">
+    <div class="container container--narrow">
+      <div class="section-head">
+        <h2>Up and running in 30 seconds</h2>
+        <p>Register the module, tag your elements, and trigger the tour from any component.</p>
+      </div>
+
+      <div class="quickstart-card">
+        <div class="quickstart-tabs">
+          <button
+            type="button"
+            class="qs-tab"
+            [class.qs-tab--active]="quickStartTab === 'module'"
+            (click)="quickStartTab = 'module'"
+          >1. Module</button>
+          <button
+            type="button"
+            class="qs-tab"
+            [class.qs-tab--active]="quickStartTab === 'template'"
+            (click)="quickStartTab = 'template'"
+          >2. Template</button>
+          <button
+            type="button"
+            class="qs-tab"
+            [class.qs-tab--active]="quickStartTab === 'service'"
+            (click)="quickStartTab = 'service'"
+          >3. Service</button>
+          <button
+            type="button"
+            class="code-copy qs-copy"
+            (click)="copyText(quickStartSnippets[quickStartTab], 'quickstart')"
+          >
+            {{ quickStartCopied ? 'Copied!' : 'Copy' }}
+          </button>
+        </div>
+        <pre class="qs-pre"><code>{{ quickStartSnippets[quickStartTab] }}</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <span>© 2026 Nicola Tommasi · MIT License</span>
+    <div class="footer__links">
+      <a href="https://github.com/tnicola/ngx-joyride" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.npmjs.com/package/ngx-joyride" target="_blank" rel="noopener">npm</a>
+      <a href="https://github.com/tnicola/ngx-joyride/issues" target="_blank" rel="noopener">Issues</a>
+    </div>
+  </div>
+</footer>

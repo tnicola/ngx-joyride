@@ -124,6 +124,77 @@
                     }
                 }
             }
+        },
+        "showcase": {
+            "projectType": "application",
+            "schematics": {},
+            "root": "projects/showcase",
+            "sourceRoot": "projects/showcase/src",
+            "prefix": "showcase",
+            "architect": {
+                "build": {
+                    "builder": "@angular-devkit/build-angular:browser",
+                    "options": {
+                        "outputPath": "dist/showcase",
+                        "index": "projects/showcase/src/index.html",
+                        "main": "projects/showcase/src/main.ts",
+                        "polyfills": "projects/showcase/src/polyfills.ts",
+                        "tsConfig": "projects/showcase/tsconfig.app.json",
+                        "assets": [
+                            "projects/showcase/src/favicon.ico"
+                        ],
+                        "styles": ["projects/showcase/src/styles.css"],
+                        "scripts": [],
+                        "vendorChunk": true,
+                        "extractLicenses": false,
+                        "buildOptimizer": false,
+                        "sourceMap": true,
+                        "optimization": false,
+                        "namedChunks": true
+                    },
+                    "configurations": {
+                        "production": {
+                            "fileReplacements": [
+                                {
+                                    "replace": "projects/showcase/src/environments/environment.ts",
+                                    "with": "projects/showcase/src/environments/environment.prod.ts"
+                                }
+                            ],
+                            "optimization": true,
+                            "outputHashing": "all",
+                            "sourceMap": false,
+                            "namedChunks": false,
+                            "extractLicenses": true,
+                            "vendorChunk": false,
+                            "buildOptimizer": true,
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "2mb",
+                                    "maximumError": "5mb"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "16kb",
+                                    "maximumError": "24kb"
+                                }
+                            ]
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular-devkit/build-angular:dev-server",
+                    "options": {
+                        "browserTarget": "showcase:build"
+                    },
+                    "configurations": {
+                        "production": {
+                            "browserTarget": "showcase:build:production"
+                        }
+                    }
+                }
+            }
         }
     },
     "cli": {
