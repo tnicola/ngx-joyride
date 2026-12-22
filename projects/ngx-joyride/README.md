@@ -1,55 +1,65 @@
-[![npm version](https://badge.fury.io/js/ngx-joyride.svg)](https://badge.fury.io/js/ngx-joyride)
-[![CircleCI](https://circleci.com/gh/tnicola/ngx-joyride/tree/master.svg?style=svg)](https://circleci.com/gh/tnicola/ngx-joyride/tree/master)
-[![codecov](https://codecov.io/gh/tnicola/ngx-joyride/branch/master/graph/badge.svg)](https://codecov.io/gh/tnicola/ngx-joyride)
-[![Cypress.io tests](https://img.shields.io/badge/cypress.io-tests-green.svg?style=flat-square)](https://dashboard.cypress.io/#/projects/3yary2/runs)
+[![npm version](https://img.shields.io/npm/v/ngx-joyride?style=flat-square)](https://www.npmjs.com/package/ngx-joyride)
+[![npm downloads](https://img.shields.io/npm/dm/ngx-joyride?style=flat-square)](https://www.npmjs.com/package/ngx-joyride)
+[![CircleCI](https://img.shields.io/circleci/build/github/tnicola/ngx-joyride/master?style=flat-square)](https://circleci.com/gh/tnicola/ngx-joyride/tree/master)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://github.com/tnicola/ngx-joyride/blob/master/LICENSE)
 
-# Angular Joyride
+# Angular Joyride (`ngx-joyride`)
 
-An Angular Tour (Joyride) library built entirely in Angular, without using any heavy external dependencies like Bootstrap or JQuery.
-From now on you can easily guide your users through your site showing them all the sections and features.
-
-For Angular 2+ (2 - 13)
+Pure Angular guided product tours (Angular 8+, zero Bootstrap/jQuery dependencies). Easily guide users through single- or multi-route apps using a single directive and service.
 
 <p align="center">
-	<img src ="https://github.com/tnicola/ngx-joyride/blob/master/docs/joyride-tour.gif" />
+  <a href="https://tnicola.github.io/ngx-joyride/">
+    <img src="https://raw.githubusercontent.com/tnicola/ngx-joyride/master/docs/showcase-demo.png" alt="ngx-joyride interactive Fieldwork showcase demo" width="840" />
+  </a>
 </p>
 
-## Demo
+## Live Demo
 
-See the [demo](https://tnicola.github.io/ngx-joyride/). Let's take a tour! ✈️ :earth_americas:
+Try the [interactive showcase](https://tnicola.github.io/ngx-joyride/) — configure options live and walk through a multi-route Angular app.
 
 ## Install
 
-    npm install ngx-joyride --save
+```bash
+npm install ngx-joyride
+```
 
 or
 
-    yarn add ngx-joyride
-
-## Usage
-
-#### 1. Mark your HTML elements with the `joyrideStep` directive
-
-```typescript
-  <h1 joyrideStep="firstStep" title="Page Title" text="Main title!">Text</h1>
-  <div joyrideStep="secondStep" title="Page Title" text="Main title!">Div content</div>
+```bash
+yarn add ngx-joyride
 ```
 
-#### 2. Import the `JoyrideModule` in your AppModule
+## Quick Start
+
+### 1. Mark your HTML elements with the `joyrideStep` directive
+
+```html
+<h1 joyrideStep="firstStep" title="Page Title" text="Main title!">Text</h1>
+<div joyrideStep="secondStep" title="Section Title" text="Section details!">Div content</div>
+```
+
+### 2. Import `JoyrideModule` in your `AppModule`
 
 ```typescript
+import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
+import { JoyrideModule } from 'ngx-joyride';
+
 @NgModule({
     declarations: [AppComponent],
     imports: [JoyrideModule.forRoot(), RouterModule.forRoot([]), BrowserModule],
-    providers: [],
     bootstrap: [AppComponent],
 })
 export class AppModule {}
 ```
 
-#### 3. Inject the `JoyrideService` in your Component and start the Tour, passing the steps order list
+### 3. Inject `JoyrideService` and start the tour
 
 ```typescript
+import { Component } from '@angular/core';
+import { JoyrideService } from 'ngx-joyride';
+
 @Component({
     selector: 'app-component',
     templateUrl: './app.component.html',
@@ -58,116 +68,110 @@ export class AppComponent {
     constructor(private readonly joyrideService: JoyrideService) {}
 
     onClick() {
-        this.joyrideService.startTour(
-            { steps: ['firstStep', 'secondStep'] } // Your steps order
-        );
+        this.joyrideService.startTour({
+            steps: ['firstStep', 'secondStep'],
+        });
     }
 }
 ```
 
-#### 4. En-joy :wink:
+## API Reference
 
-# API reference
+### Directive Inputs & Outputs
 
-## Directive Inputs/Outputs
+| `@Input` | Required | Purpose | Values / Type |
+| --- | --- | --- | --- |
+| `joyrideStep` | Yes | Unique step name. | `string` |
+| `stepPosition` | No | Position where the step popover is drawn. | `'top'`, `'right'`, `'bottom'`, `'left'`, `'center'` |
+| `title` | No | Step title. | `string` |
+| `text` | No | Step body text. | `string` |
+| `stepContent` | No | Angular template with custom content. | `TemplateRef<any>` |
+| `stepContentParams` | No | Data object passed to the custom template context. | `Object` |
+| `prevTemplate` | No | Angular template for a custom Prev button. | `TemplateRef<any>` |
+| `nextTemplate` | No | Angular template for a custom Next button. | `TemplateRef<any>` |
+| `doneTemplate` | No | Angular template for a custom Done button. | `TemplateRef<any>` |
+| `counterTemplate` | No | Angular template for a custom step counter. | `TemplateRef<any>` |
 
-You can use the `joyrideStep` directive with these inputs:
+| `@Output` | Required | Purpose |
+| --- | --- | --- |
+| `next` | No | Emits when the **Next** button is clicked. |
+| `prev` | No | Emits when the **Prev** button is clicked. |
+| `done` | No | Emits when **Done** or **Close** is clicked and the tour finishes. |
 
-| @Input            | Required | Purpose                                              | Values/Type                                |
-| ----------------- | -------- | ---------------------------------------------------- | ------------------------------------------ |
-| joyrideStep       | Yes      | The step name, it should be unique.                  | string                                     |
-| stepPosition      | No       | The position in which the step will be drawn.        | 'top', 'right', 'bottom', 'left', 'center' |
-| title             | No       | The step title.                                      | string                                     |
-| text              | No       | The step text content.                               | string                                     |
-| stepContent       | No       | An Angular template with custom content.             | TemplateRef\<any>                          |
-| stepContentParams | No       | Data object to pass in with Angular template         | Object                                     |
-| prevTemplate      | No       | An Angular template with a custom prev button.       | TemplateRef\<any>                          |
-| nextTemplate      | No       | An Angular template with a custom next button.       | TemplateRef\<any>                          |
-| doneTemplate      | No       | An Angular template with a custom done button.       | TemplateRef\<any>                          |
-| counterTemplate   | No       | An Angular template with a custom counter component. | TemplateRef\<any>                          |
+### Options
 
-| @Output | Required | Purpose                                                                               |
-| ------- | -------- | ------------------------------------------------------------------------------------- |
-| next    | No       | It fires an event when 'Next' button is clicked.                                      |
-| prev    | No       | It fires an event when 'Prev' button is clicked.                                      |
-| done    | No       | It fires an event when 'Done' button or 'Close' are clicked and the Tour is finished. |
+| Name | Required | Purpose | Type | Default |
+| --- | --- | --- | --- | --- |
+| `steps` | Yes | Ordered list of step names. For multi-route tours, append `@route/to/page` (e.g. `['firstStep', 'image@home', 'step4@about/you']`). | `string[]` | — |
+| `startWith` | No | Name of the step (including `@route` if needed) where the tour should start. | `string` | `undefined` |
+| `waitingTime` | No | Delay (in ms) before showing the next/prev step. | `number` | `1` |
+| `stepDefaultPosition` | No | Default step position. The `stepPosition` input on the directive overrides this value. | `string` | `'bottom'` |
+| `themeColor` | No | Hex color for buttons, title, and (unless `backdropColor` is set) the backdrop scrim. | `string` | `'#3b5560'` |
+| `backdropColor` | No | Hex color for the backdrop scrim, allowing bright `themeColor` accents with a neutral dark overlay (e.g. `'#0f172a'`). | `string` | falls back to `themeColor` |
+| `scrollOffset` | No | Top viewport offset (in pixels) reserved when auto-scrolling targets into view — useful for sticky/fixed headers. | `number` | `0` |
+| `showCounter` | No | Show the step counter in the footer. | `boolean` | `true` |
+| `showPrevButton` | No | Show the **Prev** button. | `boolean` | `true` |
+| `logsEnabled` | No | Enable library logs. Useful for debugging missing steps or configuration issues. | `boolean` | `false` |
+| `customTexts` | No | Custom labels (`string` or `Observable<string>`) for `prev`, `next`, `done`, and `close`. | `CustomTexts` | `{ prev: 'prev', next: 'next', done: 'done' }` |
 
-## Options
+## How-Tos
 
-| Name                | Required | Purpose                                                                                                                                                                                                                                                                                                                                                                                        | Type     | Default value                                 |
-| ------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------- |
-| steps               | Yes      | Represent the ordered list of steps name to show. e.g `steps: ['step1', 'header', 'interesting-table', 'navbar']`. This option is particularly useful for multi-pages navigation. If your step is not in the root path, you should indicate the route after the step name, with a `@` as separator. E.g. : `steps: ['firstStep', 'image@home', 'step4@about/you', 'user-avatar@user/details']` | string[] | none                                          |
-| startWith           | No       | The name of the step (plus the route for multi-page navigation) from which the stour should start.                                                                                                                                                                                                                                                                                             | string   | undefined                                     |
-| waitingTime         | No       | The time (in milliseconds) to wait before showing the next/prev step.                                                                                                                                                                                                                                                                                                                          | number   | 1                                             |
-| stepDefaultPosition | No       | Define a step default position. The stepPositon set in the directive override this value.                                                                                                                                                                                                                                                                                                      | string   | bottom                                        |
-| themeColor          | No       | Backdrop, buttons and title color. (Hexadecimal value)                                                                                                                                                                                                                                                                                                                                         | string   | #3b5560                                       |
-| showCounter         | No       | Show the counter on the bottom-left.                                                                                                                                                                                                                                                                                                                                                           | boolean  | true                                          |
-| showPrevButton      | No       | Show the "Prev" button.                                                                                                                                                                                                                                                                                                                                                                        | boolean  | true                                          |
-| logsEnabled         | No       | Enable logs to see info about the library status. Usuful to get a meaningful error message.                                                                                                                                                                                                                                                                                                    | boolean  | false                                         |
-| customTexts         | No       | Custom buttons text for next, prev, done buttons.                                                                                                                                                                                                                                                                                                                                              | Object   | `{ prev: 'prev', next: 'next', done: 'done'}` |
-
-You can change each element step css overriding the default style.
-
-# How tos
-
--   [Use Custom Content](#use-custom-content)
--   [Use Custom Content With Dynamic Data](#use-custom-content-with-dynamic-data)
--   [Use custom buttons and/or counter](#use-custom-buttons-and/or-counter)
--   [Set the options](#set-the-options)
--   [Listen for events](#listen-for-events)
--   [Multi Pages navigation](#get-multi-pages-navigation)
--   [Close programmatically the tour](#close-programmatically-the-tour)
+- [Use Custom Content](#use-custom-content)
+- [Use Custom Content With Dynamic Data](#use-custom-content-with-dynamic-data)
+- [Use Custom Buttons and Counter](#use-custom-buttons-and-counter)
+- [Set Options](#set-options)
+- [Listen for Events](#listen-for-events)
+- [Multi-Page Navigation](#multi-page-navigation)
+- [Close the Tour Programmatically](#close-the-tour-programmatically)
+- [Keyboard Navigation](#keyboard-navigation)
+- [Customizing Styles](#customizing-styles)
 
 ### Use Custom Content
 
-If you'd like to use custom HTML content instead of simple text you can use the `stepContent` property instead of `text`. Let's see how.
+Use `stepContent` instead of `text` to render custom HTML inside the popover:
 
 ```html
 <div joyrideStep="step1" [stepContent]="customContent">
     I'm the target element.
 </div>
 <ng-template #customContent>
-    ... Insert whatever you'd like to ...
+    <!-- Insert custom markup here -->
 </ng-template>
 ```
 
 ### Use Custom Content With Dynamic Data
 
-If you'd like to pass params to template, use the `stepContentParams` property. Let's see how.
+Pass template context parameters with `stepContentParams`:
 
 ```html
 <div
     joyrideStep="step1"
     [stepContent]="customContent"
-    [stepContentParams]="{'name': 'John'}"
+    [stepContentParams]="{ name: 'John' }"
 >
     I'm the target element.
 </div>
-<ng-template #customContent let-person="name"> Hello {{person}} </ng-template>
+<ng-template #customContent let-person="name">Hello {{ person }}</ng-template>
 ```
 
-### Use custom buttons and/or counter
+### Use Custom Buttons and Counter
 
-#### Custom buttons texts
-
-If you'd like to customize the next, prev and done texts, you can use the `customTexts` option:
+#### Custom button texts
 
 ```typescript
 this.joyrideService.startTour({
-  ...
-  customTexts: {
-    next: '>>',
-    prev: '<<',
-    done: 'Ok'
-  }
+    steps: ['step1', 'step2'],
+    customTexts: {
+        next: 'Continue',
+        prev: 'Back',
+        done: 'Finish',
+    },
 });
 ```
 
-#### Custom buttons templates
+#### Custom button & counter templates
 
-If you'd like to customize the next, prev and done button or you want to use your own counter component, you can:
-
-**Important**: These inputs should be used just once, in the first step of your tour.
+> **Important:** Provide these template inputs once, on the first step of your tour.
 
 ```html
 <div
@@ -180,10 +184,10 @@ If you'd like to customize the next, prev and done button or you want to use you
     I'm the target element.
 </div>
 <ng-template #prevButton>
-    <my-button>Go back!</my-button>
+    <my-button>Go back</my-button>
 </ng-template>
 <ng-template #nextButton>
-    <my-button>Go ahead!</my-button>
+    <my-button>Go ahead</my-button>
 </ng-template>
 <ng-template #doneButton>
     <my-button>Complete</my-button>
@@ -193,22 +197,24 @@ If you'd like to customize the next, prev and done button or you want to use you
 </ng-template>
 ```
 
-N.B.: The counter template has 2 parameters, `step` represents the current step number, `total` is the total number of steps.
+The counter template exposes `step` (current step number) and `total` (total number of steps).
 
-### Set the options
+### Set Options
 
 ```typescript
 this.joyrideService.startTour({
     steps: ['step1', 'my-step@home', 'lastStep@home'],
     showPrevButton: false,
     stepDefaultPosition: 'top',
-    themeColor: '#212f23',
+    themeColor: '#4f46e5',
+    backdropColor: '#0f172a',
+    scrollOffset: 72,
 });
 ```
 
-### Listen for events
+### Listen for Events
 
-**Mode 1: Using directive output events**
+**Mode 1: Directive output events**
 
 ```typescript
 @Component({
@@ -216,106 +222,101 @@ this.joyrideService.startTour({
     template: `
         <div
             joyrideStep="joy1"
-            title="title"
+            title="Title"
             (prev)="onPrev()"
             (next)="onNext()"
         >
             Hello!
         </div>
-        <div joyrideStep="joy2" title="title2" (done)="onDone()">Hello!</div>
+        <div joyrideStep="joy2" title="Title 2" (done)="onDone()">Hello!</div>
     `,
 })
 export class AppComponent {
     constructor(private readonly joyrideService: JoyrideService) {}
 
     onClick() {
-        this.joyrideService.startTour(
-            { steps: ['joy1', 'joy2'] } // Your steps order
-        );
+        this.joyrideService.startTour({ steps: ['joy1', 'joy2'] });
     }
 
     onNext() {
-        // Do something
+        // Handle next step
     }
 
     onPrev() {
-        // Do something
+        // Handle previous step
     }
 
     onDone() {
-        // Do something
+        // Handle tour completion
     }
 }
 ```
 
-**Mode 2: Subscribing to startTour**
+**Mode 2: Subscribe to `startTour()`**
 
 ```typescript
-@Component({
-    selector: 'app-component',
-    template: `
-        <div
-            joyrideStep="joy1"
-            title="title"
-            (prev)="onPrev()"
-            (next)="onNext()"
-        >
-            Hello!
-        </div>
-        <div joyrideStep="joy2" title="title2" (done)="onDone()">Hello!</div>
-    `,
-})
-export class AppComponent {
-    constructor(private readonly joyrideService: JoyrideService) {}
-
-    onClick() {
-        this.joyrideService.startTour({ steps: ['joy1', 'joy2'] }).subscribe(
-            (step) => {
-                /*Do something*/
-            },
-            (error) => {
-                /*handle error*/
-            },
-            () => {
-                /*Tour is finished here, do something*/
-            }
-        );
-    }
-}
+this.joyrideService.startTour({ steps: ['joy1', 'joy2'] }).subscribe({
+    next: (step) => {
+        // React to the active step
+    },
+    error: (error) => {
+        // Handle error
+    },
+    complete: () => {
+        // Tour finished
+    },
+});
 ```
 
-N.B.: Using events is very helpful when your next target is hidden in the DOM. If a target is not visible (e.g. \*ngIf='false') you should use the (next) event to make the target somehow findable in the DOM.
+Events are especially helpful when the next target is conditionally hidden (e.g. `*ngIf="false"`), allowing you to reveal it before `ngx-joyride` queries the DOM.
 
-### Get Multi Pages navigation
+### Multi-Page Navigation
 
-If your steps are scattered among different pages you can now reach them, just add their name in the `steps` list followed by `@route/to/page`.
+Append `@route/to/page` to step names scattered across routes:
 
-Lets suppose you have three steps:
-
--   navbar, located in the app root /
--   user-avatar, located in /user/details
--   info, located in /about
-
-What you should do is adding your steps in this way:
+- `navbar`, located at `/`
+- `user-avatar`, located at `/user/details`
+- `info`, located at `/about`
 
 ```typescript
-...
-    this.joyrideService.startTour({steps: ["navbar", "user-avatar@user/details", "info@about"]});
-...
+this.joyrideService.startTour({
+    steps: ['navbar', 'user-avatar@user/details', 'info@about'],
+});
 ```
 
-**NB**: If you're using lazy modules, you should import the JoyrideModule in your AppModule using `JoyrideModule.forRoot()`. In your lazy loaded feature modules use `JoyrideModule.forChild()` instead.
+> **Note:** With lazy-loaded feature modules, import `JoyrideModule.forRoot()` in `AppModule` and `JoyrideModule.forChild()` in each lazy feature module.
 
-### Close programmatically the tour
-
-In order to close programmatically the tour you'll just need to call the JoyrideService `closeTour()` method:
+### Close the Tour Programmatically
 
 ```typescript
-...
-    this.joyrideService.closeTour();
-...
+this.joyrideService.closeTour();
 ```
 
-## Licence
+### Keyboard Navigation
+
+While a tour step is active:
+
+| Key | Action |
+| --- | --- |
+| `ArrowRight` | Advance to the next step (or close on the last step) |
+| `ArrowLeft` | Go back to the previous step |
+| `Escape` | Close the tour |
+
+### Customizing Styles
+
+Override any of these global CSS classes in your application stylesheet:
+
+| Selector | Element |
+| --- | --- |
+| `.joyride-backdrop` | Backdrop overlay segments around the spotlight cutout |
+| `.joyride-step__holder` | Positioned outer wrapper for the popover and arrow |
+| `.joyride-step__container` | Popover card surface, padding, radius, and shadow |
+| `.joyride-step__title` | Popover heading |
+| `.joyride-step__body` | Popover body content |
+| `.joyride-step__footer` | Footer row holding the counter and buttons |
+| `.joyride-step__counter` | Step counter text (e.g. `2/6`) |
+| `.joyride-button` | Default Prev / Next / Done buttons |
+
+## License
 
 MIT
