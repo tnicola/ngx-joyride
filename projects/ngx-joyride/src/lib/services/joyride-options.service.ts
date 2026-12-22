@@ -9,6 +9,7 @@ import { of, Observable } from 'rxjs';
 export const DEFAULT_THEME_COLOR = '#3b5560';
 export const STEP_DEFAULT_POSITION = 'bottom';
 export const DEFAULT_TIMEOUT_BETWEEN_STEPS = 1;
+export const DEFAULT_SCROLL_OFFSET = 0;
 
 export class ObservableCustomTexts implements ICustomTexts {
     prev: Observable<string>;
@@ -31,6 +32,7 @@ export interface IJoyrideOptionsService {
     getStepsOrder(): string[];
     getFirstStep(): string;
     getWaitingTime(): number;
+    getScrollOffset(): number;
     areLogsEnabled(): boolean;
     isCounterVisible(): boolean;
     isPrevButtonVisible(): boolean;
@@ -40,6 +42,8 @@ export interface IJoyrideOptionsService {
 @Injectable()
 export class JoyrideOptionsService implements IJoyrideOptionsService {
     private themeColor: string = DEFAULT_THEME_COLOR;
+    private backdropColor: string;
+    private scrollOffset: number = DEFAULT_SCROLL_OFFSET;
     private stepDefaultPosition: string = STEP_DEFAULT_POSITION;
     private logsEnabled = false;
     private showCounter = true;
@@ -69,6 +73,11 @@ export class JoyrideOptionsService implements IJoyrideOptionsService {
         this.themeColor = options.themeColor
             ? options.themeColor
             : this.themeColor;
+        this.backdropColor = options.backdropColor;
+        this.scrollOffset =
+            typeof options.scrollOffset !== 'undefined'
+                ? options.scrollOffset
+                : DEFAULT_SCROLL_OFFSET;
         this.firstStep = options.startWith;
         this.waitingTime =
             typeof options.waitingTime !== 'undefined'
@@ -80,11 +89,15 @@ export class JoyrideOptionsService implements IJoyrideOptionsService {
     }
 
     getBackdropColor() {
-        return this.hexToRgb(this.themeColor);
+        return this.hexToRgb(this.backdropColor || this.themeColor);
     }
 
     getThemeColor() {
         return this.themeColor;
+    }
+
+    getScrollOffset() {
+        return this.scrollOffset;
     }
 
     getStepDefaultPosition() {

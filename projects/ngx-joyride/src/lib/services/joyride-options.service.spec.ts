@@ -2,7 +2,8 @@ import {
     JoyrideOptionsService,
     STEP_DEFAULT_POSITION,
     DEFAULT_THEME_COLOR,
-    DEFAULT_TIMEOUT_BETWEEN_STEPS
+    DEFAULT_TIMEOUT_BETWEEN_STEPS,
+    DEFAULT_SCROLL_OFFSET
 } from './joyride-options.service';
 import { TestBed } from '@angular/core/testing';
 import { JoyrideOptions } from '../models/joyride-options.class';
@@ -83,6 +84,62 @@ describe('JoyrideOptionsService', () => {
             optionsService.setOptions({ steps: [], themeColor: '#a167FE' });
 
             expect(optionsService.getBackdropColor()).toBe('161, 103, 254');
+        });
+
+        it('should use backdropColor instead of themeColor when provided', () => {
+            optionsService.setOptions({
+                steps: [],
+                themeColor: '#4f46e5',
+                backdropColor: '#0f172a'
+            });
+
+            expect(optionsService.getBackdropColor()).toBe('15, 23, 42');
+            expect(optionsService.getThemeColor()).toBe('#4f46e5');
+        });
+
+        it('should support shorthand 3-digit hex backdropColor', () => {
+            optionsService.setOptions({
+                steps: [],
+                themeColor: '#4f46e5',
+                backdropColor: '#123'
+            });
+
+            expect(optionsService.getBackdropColor()).toBe('17, 34, 51');
+        });
+
+        it('should fall back to themeColor when a later tour omits backdropColor', () => {
+            optionsService.setOptions({
+                steps: [],
+                themeColor: '#4f46e5',
+                backdropColor: '#0f172a'
+            });
+            optionsService.setOptions({
+                steps: [],
+                themeColor: '#4f46e5'
+            });
+
+            expect(optionsService.getBackdropColor()).toBe('79, 70, 229');
+        });
+    });
+
+    describe('getScrollOffset()', () => {
+        it('should return the default scroll offset when none is passed', () => {
+            optionsService.setOptions({ steps: [] });
+
+            expect(optionsService.getScrollOffset()).toBe(DEFAULT_SCROLL_OFFSET);
+        });
+
+        it('should return the custom scroll offset when provided', () => {
+            optionsService.setOptions({ steps: [], scrollOffset: 72 });
+
+            expect(optionsService.getScrollOffset()).toBe(72);
+        });
+
+        it('should allow explicitly setting scrollOffset to 0', () => {
+            optionsService.setOptions({ steps: [], scrollOffset: 72 });
+            optionsService.setOptions({ steps: [], scrollOffset: 0 });
+
+            expect(optionsService.getScrollOffset()).toBe(0);
         });
     });
 
