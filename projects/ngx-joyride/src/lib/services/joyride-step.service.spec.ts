@@ -1,4 +1,8 @@
-import { JoyrideStepService } from './joyride-step.service';
+import {
+    JoyrideStepService,
+    ARROW_SIZE,
+    DISTANCE_FROM_TARGET
+} from './joyride-step.service';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { JoyrideBackdropService } from './joyride-backdrop.service';
 import { EventListenerServiceFake } from '../test/fake/event-listener-fake.service';
@@ -44,8 +48,16 @@ describe('JoyrideStepService', () => {
     let STEP0: JoyrideStep = new JoyrideStep();
     let STEP1: JoyrideStep = new JoyrideStep();
     let STEP2: JoyrideStep = new JoyrideStep();
-    let FAKE_WINDOW: { innerHeight: number; scrollTo: jasmine.Spy };
-    let FAKE_DOCUMENT: { body: { scrollHeight: number } };
+    let FAKE_WINDOW: {
+        innerHeight: number;
+        scrollY?: number;
+        scrollTo: jasmine.Spy;
+        scrollBy?: jasmine.Spy;
+    };
+    let FAKE_DOCUMENT: {
+        body: { scrollHeight: number };
+        documentElement?: { style: { scrollBehavior: string } };
+    };
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -488,6 +500,123 @@ describe('JoyrideStepService', () => {
             tick(150);
 
             expect(backdropService.remove).toHaveBeenCalledTimes(1);
+        }));
+    });
+
+    describe('scrollIfStepAndTargetAreNotVisible()', () => {
+        beforeEach(() => {
+            FAKE_WINDOW.innerHeight = 420; // visible height without scrollbar = 400
+            FAKE_WINDOW.scrollY = 100;
+            FAKE_WINDOW.scrollBy = jasmine.createSpy('scrollBy');
+            FAKE_DOCUMENT.documentElement = { style: { scrollBehavior: 'smooth' } };
+            optionsService.getScrollOffset.and.returnValue(0);
+        });
+
+        it('should scroll down once with instant behavior when the bottom of the step is hidden', fakeAsync(() => {
+            const step = createNewStep('bottom-step');
+            step.position = 'bottom';
+            step.stepInstance = { targetHeight: 100, stepHeight: 120 };
+            documentService.getElementAbsoluteTop.and.returnValue(350);
+            stepsContainerService.get.and.returnValues(step);
+
+            joyrideStepService.startTour();
+            tick(DEFAULT_TIMEOUT_BETWEEN_STEPS);
+
+            const expectedBottom = 350 + 100 + 120 + ARROW_SIZE + DISTANCE_FROM_TARGET;
+            const expectedDelta = expectedBottom - (100 + 400);
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledTimes(1);
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledWith({
+                top: expectedDelta,
+                left: 0,
+                behavior: 'instant'
+            });
+        }));
+
+        it('should respect scrollOffset when the target is hidden under a sticky header', fakeAsync(() => {
+            optionsService.getScrollOffset.and.returnValue(72);
+            const step = createNewStep('sticky-top');
+            step.position = 'bottom';
+            step.stepInstance = { targetHeight: 50, stepHeight: 100 };
+            documentService.getElementAbsoluteTop.and.returnValue(120);
+            stepsContainerService.get.and.returnValues(step);
+
+            joyrideStepService.startTour();
+            tick(DEFAULT_TIMEOUT_BETWEEN_STEPS);
+
+            // visibleTop = 100 + 72 = 172; targetTop = 120 => delta = -52
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledTimes(1);
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledWith({
+                top: -52,
+                left: 0,
+                behavior: 'instant'
+            });
+        }));
+
+        it('should keep top popover visible below scrollOffset for a tall position: top step', fakeAsync(() => {
+            optionsService.getScrollOffset.and.returnValue(60);
+            FAKE_WINDOW.scrollY = 0;
+            const step = createNewStep('tall-top');
+            step.position = 'top';
+            step.stepInstance = { targetHeight: 400, stepHeight: 150 };
+            documentService.getElementAbsoluteTop.and.returnValue(200);
+            stepsContainerService.get.and.returnValues(step);
+
+            joyrideStepService.startTour();
+            tick(DEFAULT_TIMEOUT_BETWEEN_STEPS);
+
+            // totalTargetTop = 200 - (150 + 10 + 15) = 25; totalTargetBottom = 600 (> 400 => raw delta 200)
+            // 25 - 200 = -175 < visibleTop (60), so clamp to 25 - 60 = -35
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledTimes(1);
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledWith({
+                top: -35,
+                left: 0,
+                behavior: 'instant'
+            });
+        }));
+
+        it('should keep bottom popover buttons visible in viewport for a tall position: bottom step', fakeAsync(() => {
+            FAKE_WINDOW.scrollY = 0;
+            const step = createNewStep('tall-bottom');
+            step.position = 'bottom';
+            step.stepInstance = { targetHeight: 380, stepHeight: 140 };
+            documentService.getElementAbsoluteTop.and.returnValue(100);
+            stepsContainerService.get.and.returnValues(step);
+
+            joyrideStepService.startTour();
+            tick(DEFAULT_TIMEOUT_BETWEEN_STEPS);
+
+            // totalTargetBottom = 100 + 380 + 140 + 10 + 15 = 645; viewportBottom = 400 => delta = 245
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledTimes(1);
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledWith({
+                top: 245,
+                left: 0,
+                behavior: 'instant'
+            });
+        }));
+
+        it('should fall back to scrollBy(0, delta) and restore scrollBehavior if options form throws', fakeAsync(() => {
+            const step = createNewStep('fallback-step');
+            step.position = 'bottom';
+            step.stepInstance = { targetHeight: 100, stepHeight: 120 };
+            documentService.getElementAbsoluteTop.and.returnValue(350);
+            stepsContainerService.get.and.returnValues(step);
+
+            let observedBehaviorDuringFallback = '';
+            FAKE_WINDOW.scrollBy.and.callFake((arg1: any) => {
+                if (typeof arg1 === 'object') {
+                    throw new TypeError('Unsupported ScrollBehavior');
+                }
+                observedBehaviorDuringFallback = FAKE_DOCUMENT.documentElement.style.scrollBehavior;
+            });
+
+            joyrideStepService.startTour();
+            tick(DEFAULT_TIMEOUT_BETWEEN_STEPS);
+
+            const expectedDelta = 350 + 100 + 120 + ARROW_SIZE + DISTANCE_FROM_TARGET - 500;
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledTimes(2);
+            expect(FAKE_WINDOW.scrollBy).toHaveBeenCalledWith(0, expectedDelta);
+            expect(observedBehaviorDuringFallback).toBe('auto');
+            expect(FAKE_DOCUMENT.documentElement.style.scrollBehavior).toBe('smooth');
         }));
     });
 });
