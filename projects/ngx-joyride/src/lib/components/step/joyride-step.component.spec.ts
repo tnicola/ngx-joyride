@@ -11,7 +11,8 @@ import { By } from '@angular/platform-browser';
 import {
     JoyrideStepComponent,
     DEFAULT_DISTANCE_FROM_MARGIN_LEFT,
-    DEFAULT_DISTANCE_FROM_MARGIN_TOP
+    DEFAULT_DISTANCE_FROM_MARGIN_TOP,
+    KEY_CODE
 } from './joyride-step.component';
 import { JoyrideStepsContainerService } from '../../services/joyride-steps-container.service';
 import { JoyrideStepsContainerServiceFake } from '../../test/fake/joyride-steps-container-fake.service';
@@ -854,6 +855,56 @@ describe('JoyrideStepComponent', () => {
             expect(logger.warn).toHaveBeenCalledWith(
                 'No step positions found for this step. The step will be centered.'
             );
+        });
+    });
+
+    describe('keyEvent()', () => {
+        it('should NOT call console.log when handling keyboard events', () => {
+            const logSpy = spyOn(console, 'log');
+            spyOn(component, 'isLastStep').and.returnValue(false);
+            spyOn(component, 'next');
+
+            component.keyEvent({ keyCode: KEY_CODE.RIGHT_ARROW } as KeyboardEvent);
+
+            expect(logSpy).not.toHaveBeenCalled();
+        });
+
+        it('should call next() on RIGHT_ARROW when not on the last step', () => {
+            spyOn(component, 'isLastStep').and.returnValue(false);
+            const nextSpy = spyOn(component, 'next');
+            const closeSpy = spyOn(component, 'close');
+
+            component.keyEvent({ keyCode: KEY_CODE.RIGHT_ARROW } as KeyboardEvent);
+
+            expect(nextSpy).toHaveBeenCalledTimes(1);
+            expect(closeSpy).not.toHaveBeenCalled();
+        });
+
+        it('should call close() on RIGHT_ARROW when on the last step', () => {
+            spyOn(component, 'isLastStep').and.returnValue(true);
+            const nextSpy = spyOn(component, 'next');
+            const closeSpy = spyOn(component, 'close');
+
+            component.keyEvent({ keyCode: KEY_CODE.RIGHT_ARROW } as KeyboardEvent);
+
+            expect(closeSpy).toHaveBeenCalledTimes(1);
+            expect(nextSpy).not.toHaveBeenCalled();
+        });
+
+        it('should call prev() on LEFT_ARROW', () => {
+            const prevSpy = spyOn(component, 'prev');
+
+            component.keyEvent({ keyCode: KEY_CODE.LEFT_ARROW } as KeyboardEvent);
+
+            expect(prevSpy).toHaveBeenCalledTimes(1);
+        });
+
+        it('should call close() on ESCAPE_KEY', () => {
+            const closeSpy = spyOn(component, 'close');
+
+            component.keyEvent({ keyCode: KEY_CODE.ESCAPE_KEY } as KeyboardEvent);
+
+            expect(closeSpy).toHaveBeenCalledTimes(1);
         });
     });
 });

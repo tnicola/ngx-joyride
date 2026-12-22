@@ -246,9 +246,7 @@ export class JoyrideStepComponent implements OnInit, OnDestroy, AfterViewInit {
 
     @HostListener('window:keyup', ['$event'])
     keyEvent(event: KeyboardEvent) {
-    console.log(event);
-
-    if (event.keyCode === KEY_CODE.RIGHT_ARROW) {
+        if (event.keyCode === KEY_CODE.RIGHT_ARROW) {
       if (this.isLastStep()) {
         this.close();
       } else {
