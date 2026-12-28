@@ -9,17 +9,16 @@ export interface ThemeSwatch {
 
 export interface TourEventEntry {
   time: string;
-  label: string;
-  detail: string;
+  message: string;
 }
 
 export const THEME_SWATCHES: ThemeSwatch[] = [
+  { name: 'Charcoal', hex: '#111827' },
   { name: 'Indigo', hex: '#4f46e5' },
   { name: 'Ocean', hex: '#0284c7' },
   { name: 'Emerald', hex: '#059669' },
   { name: 'Rose', hex: '#e11d48' },
-  { name: 'Amber', hex: '#d97706' },
-  { name: 'Slate', hex: '#1e293b' }
+  { name: 'Amber', hex: '#d97706' }
 ];
 
 export const STEP_POSITIONS = ['top', 'right', 'bottom', 'left', 'center'] as const;
@@ -27,118 +26,130 @@ export type StepPositionOption = (typeof STEP_POSITIONS)[number];
 
 @Injectable({ providedIn: 'root' })
 export class TourConfigService {
-  themeColor = '#4f46e5';
+  private _themeColor = '#111827';
   stepDefaultPosition: StepPositionOption = 'bottom';
   showCounter = true;
   showPrevButton = true;
   useCustomTexts = false;
+  openIssueCount = 6;
 
   eventLog: TourEventEntry[] = [];
 
   constructor(
     private readonly joyrideService: JoyrideService,
     private readonly router: Router
-  ) {}
+  ) {
+    this.syncCssTheme();
+  }
+
+  get themeColor(): string {
+    return this._themeColor;
+  }
+
+  set themeColor(value: string) {
+    this._themeColor = value;
+    this.syncCssTheme();
+  }
+
+  private syncCssTheme(): void {
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.style.setProperty('--tour-theme', this._themeColor);
+    }
+  }
 
   get customTexts() {
     return this.useCustomTexts
       ? { prev: 'Back', next: 'Continue', done: 'Finish' }
-      : undefined;
+      : { prev: 'Prev', next: 'Next', done: 'Done' };
   }
 
-  private pushEvent(label: string, detail: string): void {
-    const now = new Date();
-    const time = now.toTimeString().slice(0, 8);
-    this.eventLog = [{ time, label, detail }, ...this.eventLog].slice(0, 6);
+  private pushEvent(message: string): void {
+    const time = new Date().toTimeString().slice(0, 8);
+    this.eventLog = [{ time, message }, ...this.eventLog].slice(0, 6);
   }
 
   private runTour(steps: string[], tourLabel: string): void {
-    this.pushEvent('Tour started', tourLabel);
-    const options: any = {
-      steps,
-      themeColor: this.themeColor,
-      showCounter: this.showCounter,
-      showPrevButton: this.showPrevButton,
-      stepDefaultPosition: this.stepDefaultPosition
-    };
-    if (this.customTexts) {
-      options.customTexts = this.customTexts;
-    }
+    this.pushEvent(`Tour started — ${tourLabel}`);
+    this.joyrideService
+      .startTour({
+        steps,
+        themeColor: this.themeColor,
+        backdropColor: '#111827',
+        scrollOffset: 24,
+        showCounter: this.showCounter,
+        showPrevButton: this.showPrevButton,
+        stepDefaultPosition: this.stepDefaultPosition,
+        customTexts: this.customTexts
+      })
+      .subscribe({
+        next: (stepInfo) => {
+          const action = String(stepInfo.actionType || 'next').toLowerCase();
+          this.pushEvent(`Step ${stepInfo.number}: ${stepInfo.name} (${action})`);
+        },
+        complete: () => {
+          this.pushEvent('Tour completed');
+        },
+        error: () => {
+          this.pushEvent('Tour closed');
+        }
+      });
+  }
 
-    this.joyrideService.startTour(options).subscribe({
-      next: (stepInfo) => {
-        this.pushEvent(
-          `Step ${stepInfo.number}`,
-          `${stepInfo.name} (${stepInfo.actionType})`
-        );
-      },
-      complete: () => {
-        this.pushEvent('Tour complete', 'All steps finished');
-      },
-      error: (err) => {
-        this.pushEvent('Error', String(err));
-      }
-    });
+  private navigateOverviewThen(fn: () => void): void {
+    const basePath = this.router.url.split('?')[0];
+    if (basePath !== '/overview') {
+      this.router.navigate(['/overview'], { queryParamsHandling: 'merge' }).then(() => {
+        setTimeout(fn, 120);
+      });
+      return;
+    }
+    fn();
   }
 
   startFullTour(): void {
     const steps = [
-      'playgroundCard@overview',
+      'tourControls@overview',
       'issueRow@overview',
-      'newIssueBtn@overview',
+      'createIssueBtn@overview',
       'velocityChart@analytics',
       'settingsSave@settings',
       'finishModal@overview'
     ];
-    this.runTour(steps, 'Full multi-route tour (6 steps)');
+    this.runTour(steps, `Full tour (${steps.length} steps)`);
   }
 
   startCenteredDemo(): void {
-    if (this.router.url !== '/overview') {
-      this.router.navigate(['/overview']).then(() => {
-        setTimeout(() => this.runTour(['finishModal@overview'], 'Centered modal step'), 120);
-      });
-      return;
-    }
-    this.runTour(['finishModal@overview'], 'Centered modal step');
+    this.navigateOverviewThen(() => this.runTour(['finishModal@overview'], 'Centered step'));
   }
 
   startCustomTemplateDemo(): void {
-    if (this.router.url !== '/overview') {
-      this.router.navigate(['/overview']).then(() => {
-        setTimeout(() => this.runTour(['newIssueBtn@overview'], 'Custom template step'), 120);
-      });
-      return;
-    }
-    this.runTour(['newIssueBtn@overview'], 'Custom template step');
+    this.navigateOverviewThen(() =>
+      this.runTour(['createIssueBtn@overview'], 'Custom template preview')
+    );
   }
 
   getGeneratedCode(): string {
     const lines = [
-      `this.joyrideService.startTour({`,
-      `  steps: [`,
-      `    'playgroundCard@overview',`,
-      `    'issueRow@overview',`,
-      `    'newIssueBtn@overview',`,
-      `    'velocityChart@analytics',`,
-      `    'settingsSave@settings',`,
-      `    'finishModal@overview',`,
-      `  ],`,
+      'this.joyrideService.startTour({',
+      '  steps: [',
+      "    'tourControls@overview',",
+      "    'issueRow@overview',",
+      "    'createIssueBtn@overview',",
+      "    'velocityChart@analytics',",
+      "    'settingsSave@settings',",
+      "    'finishModal@overview',",
+      '  ],',
       `  themeColor: '${this.themeColor}',`,
+      "  backdropColor: '#111827',",
+      '  scrollOffset: 24,',
       `  stepDefaultPosition: '${this.stepDefaultPosition}',`,
       `  showCounter: ${this.showCounter},`,
       `  showPrevButton: ${this.showPrevButton},`
     ];
     if (this.useCustomTexts) {
-      lines.push(
-        `  customTexts: {`,
-        `    prev: 'Back',`,
-        `    next: 'Continue',`,
-        `    done: 'Finish',`,
-        `  },`
-      );
+      lines.push("  customTexts: { prev: 'Back', next: 'Continue', done: 'Finish' },");
     }
-    lines.push(`});`);
+    lines.push('});');
     return lines.join('\n');
   }
 

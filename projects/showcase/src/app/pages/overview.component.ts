@@ -1,173 +1,192 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TourConfigService } from '../tour-config.service';
+
+type IssueCategory = 'Bug' | 'UI' | 'a11y' | 'Release';
+type IssueFilter = 'all' | 'open' | 'done';
 
 interface IssueItem {
   id: string;
   title: string;
-  tag: 'UI' | 'a11y' | 'Bug' | 'Release';
+  category: IssueCategory;
   done: boolean;
-  updated: string;
+  time: string;
   assignee: string;
-  assigneeBg: string;
+  description: string;
 }
 
 @Component({
   selector: 'showcase-overview',
   template: `
-    <div class="view-header">
-      <div>
-        <div class="view-title-row">
-          <h3>Issues</h3>
-          <span class="view-count">{{ filteredIssues.length }}</span>
-        </div>
-        <p class="view-sub">Cycle 14 · Dec 15 – Dec 29</p>
+    <div class="view-head">
+      <div class="view-head__title">
+        <h3>Issues</h3>
+        <span class="muted">Dec 15–29</span>
       </div>
 
-      <button
-        type="button"
-        class="btn-new"
-        joyrideStep="newIssueBtn"
-        title="Quick capture"
+      <span
+        class="step-anchor"
+        joyrideStep="createIssueBtn"
+        title="Call out actions"
         [stepContent]="quickCreateTpl"
-        [style.background]="config.themeColor"
-        (click)="toggleCreate()"
       >
-        + New issue
-      </button>
+        <button type="button" class="btn btn--secondary btn--sm" (click)="openCreator()">
+          Create issue
+        </button>
+      </span>
     </div>
 
-    <div class="cycle-bar">
-      <div class="cycle-bar__meta">
-        <strong>Cycle 14 progress</strong>
-        <span>{{ completedCount }} of {{ issues.length }} completed</span>
-      </div>
-      <div class="cycle-track">
-        <div
-          class="cycle-fill"
-          [style.width.%]="progressPct"
-          [style.background]="config.themeColor"
-        ></div>
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <div class="search-wrap">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.3-4.3"></path>
-        </svg>
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Filter issues..."
-          [(ngModel)]="searchQuery"
-          aria-label="Filter issues"
-        />
-      </div>
-
-      <div class="filter-tabs" role="tablist" aria-label="Filter by status">
-        <button
-          type="button"
-          class="filter-tab"
-          [class.filter-tab--active]="statusFilter === 'all'"
-          (click)="statusFilter = 'all'"
-        >All</button>
-        <button
-          type="button"
-          class="filter-tab"
-          [class.filter-tab--active]="statusFilter === 'open'"
-          (click)="statusFilter = 'open'"
-        >Open</button>
-        <button
-          type="button"
-          class="filter-tab"
-          [class.filter-tab--active]="statusFilter === 'done'"
-          (click)="statusFilter = 'done'"
-        >Done</button>
-      </div>
-    </div>
-
-    <div class="quick-add" *ngIf="showCreate">
+    <form class="inline-creator" *ngIf="showCreate" (ngSubmit)="addIssue()">
       <input
         type="text"
-        class="quick-add__input"
-        placeholder="Issue title (e.g. Fix focus trap in modal)"
+        class="field-input inline-creator__title"
+        name="newIssueTitle"
+        placeholder="Issue title"
         [(ngModel)]="newIssueTitle"
-        (keydown.enter)="addIssue()"
-        aria-label="New issue title"
+        required
       />
-      <button
-        type="button"
-        class="quick-add__submit"
-        [style.background]="config.themeColor"
-        (click)="addIssue()"
-      >Add</button>
-      <button type="button" class="quick-add__cancel" (click)="showCreate = false">Cancel</button>
+      <select
+        class="field-select inline-creator__category"
+        name="newIssueCategory"
+        aria-label="Category"
+        [(ngModel)]="newIssueCategory"
+      >
+        <option value="Bug">Bug</option>
+        <option value="UI">UI</option>
+        <option value="a11y">a11y</option>
+        <option value="Release">Release</option>
+      </select>
+      <div class="inline-creator__actions">
+        <button type="submit" class="btn btn--secondary btn--sm">Add issue</button>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="cancelCreator()">Cancel</button>
+      </div>
+    </form>
+
+    <div class="filter-bar">
+      <input
+        type="search"
+        class="field-input filter-bar__search"
+        placeholder="Filter issues"
+        aria-label="Filter issues"
+        [ngModel]="searchQuery"
+        (ngModelChange)="onSearchChange($event)"
+      />
+      <div class="segmented" role="group" aria-label="Issue status filter">
+        <button
+          type="button"
+          class="segmented__item"
+          [class.is-active]="statusFilter === 'all'"
+          [attr.aria-pressed]="statusFilter === 'all'"
+          (click)="setFilter('all')"
+        >
+          All
+        </button>
+        <button
+          type="button"
+          class="segmented__item"
+          [class.is-active]="statusFilter === 'open'"
+          [attr.aria-pressed]="statusFilter === 'open'"
+          (click)="setFilter('open')"
+        >
+          Open
+        </button>
+        <button
+          type="button"
+          class="segmented__item"
+          [class.is-active]="statusFilter === 'done'"
+          [attr.aria-pressed]="statusFilter === 'done'"
+          (click)="setFilter('done')"
+        >
+          Done
+        </button>
+      </div>
+      <span class="filter-bar__summary muted">{{ completedCount }} of {{ issues.length }} done</span>
     </div>
 
-    <div class="issue-table" role="list">
-      <ng-container *ngFor="let issue of filteredIssues; let first = first">
+    <div class="list-table" role="list">
+      <ng-container *ngFor="let issue of visibleIssues; let first = first">
         <div
-          *ngIf="first; else plainIssueRow"
-          class="issue-row"
+          *ngIf="first; else plainItem"
+          class="list-item"
           role="listitem"
-          [class.issue-row--done]="issue.done"
           joyrideStep="issueRow"
-          title="Real interactive targets"
-          text="Highlight table rows, toolbars, or inline controls—ngx-joyride auto-scrolls and draws a clean spotlight cutout around any element."
+          title="Highlight interactive rows"
+          text="Anchor steps to table rows, toolbars, or inline controls with automatic scrolling and spotlight framing."
         >
-          <ng-container *ngTemplateOutlet="issueRowContent; context: { $implicit: issue }"></ng-container>
+          <ng-container *ngTemplateOutlet="issueItemTpl; context: { $implicit: issue }"></ng-container>
         </div>
-        <ng-template #plainIssueRow>
-          <div class="issue-row" role="listitem" [class.issue-row--done]="issue.done">
-            <ng-container *ngTemplateOutlet="issueRowContent; context: { $implicit: issue }"></ng-container>
+        <ng-template #plainItem>
+          <div class="list-item" role="listitem">
+            <ng-container *ngTemplateOutlet="issueItemTpl; context: { $implicit: issue }"></ng-container>
           </div>
         </ng-template>
       </ng-container>
 
-      <ng-template #issueRowContent let-issue>
-        <button
-          type="button"
-          class="status-check"
-          [class.status-check--done]="issue.done"
-          [style.background]="issue.done ? config.themeColor : null"
-          [style.borderColor]="issue.done ? config.themeColor : null"
-          [attr.aria-label]="issue.done ? 'Mark ' + issue.id + ' as open' : 'Mark ' + issue.id + ' as done'"
-          (click)="toggleIssue(issue)"
+      <ng-template #issueItemTpl let-issue>
+        <div
+          class="list-row"
+          role="button"
+          tabindex="0"
+          [attr.aria-expanded]="expandedIssueId === issue.id"
+          (click)="toggleExpand(issue.id)"
+          (keydown.enter)="toggleExpand(issue.id)"
+          (keydown.space)="$event.preventDefault(); toggleExpand(issue.id)"
         >
-          <svg *ngIf="issue.done" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </button>
+          <button
+            type="button"
+            class="list-row__check"
+            [class.is-done]="issue.done"
+            [attr.aria-label]="issue.done ? 'Reopen ' + issue.id : 'Mark ' + issue.id + ' done'"
+            (click)="toggleIssue($event, issue)"
+          >
+            {{ issue.done ? '✓' : '' }}
+          </button>
 
-        <span class="issue-id">{{ issue.id }}</span>
-        <span class="issue-title">{{ issue.title }}</span>
-        <span class="issue-tag" [ngClass]="'issue-tag--' + issue.tag.toLowerCase()">{{ issue.tag }}</span>
-        <span class="issue-time">{{ issue.updated }}</span>
-        <span class="issue-avatar" [style.background]="issue.assigneeBg" [title]="issue.assignee">{{ issue.assignee }}</span>
+          <span class="list-row__id">{{ issue.id }}</span>
+          <span class="list-row__title" [class.is-done]="issue.done">{{ issue.title }}</span>
+
+          <span *ngIf="issue.category === 'Bug'; else plainLabel" class="badge badge--bug">Bug</span>
+          <ng-template #plainLabel>
+            <span class="list-row__label">{{ issue.category }}</span>
+          </ng-template>
+
+          <span class="list-row__time">{{ issue.time }}</span>
+          <span class="list-row__chevron" aria-hidden="true">{{ expandedIssueId === issue.id ? '⌄' : '›' }}</span>
+        </div>
+
+        <div class="list-detail" *ngIf="expandedIssueId === issue.id">
+          <p class="list-detail__desc">{{ issue.description }}</p>
+          <div class="list-detail__meta">
+            <span>Assignee: {{ issue.assignee }}</span>
+            <button type="button" class="btn btn--secondary btn--sm" (click)="toggleIssue($event, issue)">
+              {{ issue.done ? 'Reopen issue' : 'Mark done' }}
+            </button>
+          </div>
+        </div>
       </ng-template>
 
-      <div class="issue-empty" *ngIf="filteredIssues.length === 0">
-        No matching issues. Try clearing your filter.
+      <div class="list-empty" *ngIf="filteredIssues.length === 0">
+        No issues match your filter.
       </div>
     </div>
 
+    <div class="list-footer" *ngIf="filteredIssues.length > initialCap">
+      <button type="button" class="btn btn--ghost btn--sm" (click)="showAll = !showAll">
+        {{ showAll ? 'Show fewer' : 'Show ' + (filteredIssues.length - initialCap) + ' more' }}
+      </button>
+    </div>
+
     <ng-template #quickCreateTpl>
-      <div class="tip-card">
-        <p class="tip-card__lead">
-          Capture bugs or specs from anywhere in the workspace without losing your place.
-        </p>
-        <div class="tip-row">
-          <span class="tip-row__label">Keyboard shortcut</span>
+      <div class="custom-tip">
+        <span class="custom-tip__meta">Rendered via ng-template</span>
+        <p>Pass any <code>ng-template</code> to render rich content, shortcuts, or feedback actions inside a step.</p>
+        <div class="custom-tip__row">
+          <span class="muted">Shortcut</span>
           <kbd class="kbd">C</kbd>
         </div>
-        <div class="tip-row">
-          <span class="tip-row__label">Default label</span>
-          <span class="tip-pill">Web Platform</span>
-        </div>
-        <div class="tip-row tip-row--last">
-          <span class="tip-row__label">Auto-assign</span>
-          <span class="tip-muted">Current cycle owner</span>
+        <div class="custom-tip__row">
+          <span class="muted">Team</span>
+          <span>Web Platform</span>
         </div>
       </div>
     </ng-template>
@@ -175,391 +194,183 @@ interface IssueItem {
     <joyrideStep
       joyrideStep="finishModal"
       title="Tour complete"
-      text="Returned to Issues via Angular Router and opened a centered step without a DOM target."
+      text="You walked through three Angular Router views with one configuration call. Open View code above to copy the TypeScript snippet."
       stepPosition="center"
     ></joyrideStep>
   `,
   styles: [`
-    .view-header {
+    .inline-creator {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .view-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .view-header h3 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      color: #0f172a;
-      letter-spacing: -0.015em;
-    }
-    .view-count {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #475569;
-      background: #f1f5f9;
-      padding: 1px 7px;
-      border-radius: 999px;
-    }
-    .view-sub {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      color: #64748b;
-    }
-    .btn-new {
-      border: none;
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 13px;
-      border-radius: 7px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: opacity 0.15s ease;
-    }
-    .btn-new:hover { opacity: 0.9; }
-
-    .cycle-bar {
-      padding: 10px 14px;
-      border: 1px solid #e2e8f0;
-      border-radius: 9px;
-      background: #f8fafc;
-      margin-bottom: 14px;
-    }
-    .cycle-bar__meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      margin-bottom: 7px;
-    }
-    .cycle-bar__meta strong {
-      color: #0f172a;
-      font-weight: 600;
-    }
-    .cycle-bar__meta span {
-      color: #64748b;
-      font-variant-numeric: tabular-nums;
-    }
-    .cycle-track {
-      height: 6px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      overflow: hidden;
-    }
-    .cycle-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.2s ease;
-    }
-
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
       flex-wrap: wrap;
-    }
-    .search-wrap {
-      flex: 1;
-      min-width: 180px;
-      display: flex;
       align-items: center;
-      gap: 7px;
-      border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 6px 10px;
-      background: #ffffff;
-      color: #94a3b8;
-    }
-    .search-wrap:focus-within {
-      border-color: #94a3b8;
-    }
-    .search-input {
-      border: none;
-      outline: none;
-      width: 100%;
-      font-size: 12.5px;
-      color: #0f172a;
-      background: transparent;
-    }
-    .filter-tabs {
-      display: inline-flex;
-      background: #f1f5f9;
-      padding: 2px;
-      border-radius: 7px;
-      gap: 2px;
-    }
-    .filter-tab {
-      border: none;
-      background: transparent;
-      color: #64748b;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .filter-tab--active {
-      background: #ffffff;
-      color: #0f172a;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-    }
-
-    .quick-add {
-      display: flex;
       gap: 8px;
-      margin-bottom: 12px;
-      padding: 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #f8fafc;
+      padding: 12px 0;
+      margin-bottom: 14px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
-    .quick-add__input {
-      flex: 1;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12.5px;
-      background: #ffffff;
-      color: #0f172a;
-      outline: none;
+    .inline-creator__title {
+      flex: 1 1 220px;
     }
-    .quick-add__submit {
-      border: none;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
+    .inline-creator__category {
+      width: 110px;
     }
-    .quick-add__cancel {
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
-      color: #475569;
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
+    .inline-creator__actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-
-    .issue-table {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #ffffff;
-    }
-    .issue-row {
-      display: grid;
-      grid-template-columns: 20px 64px 1fr auto auto 24px;
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      padding: 10px 14px;
-      border-bottom: 1px solid #f1f5f9;
-      transition: background 0.12s ease;
+      margin-bottom: 12px;
     }
-    .issue-row:last-child {
-      border-bottom: none;
+    .filter-bar__search {
+      flex: 1 1 180px;
+      max-width: 280px;
     }
-    .issue-row:hover {
-      background: #f8fafc;
+    .filter-bar__summary {
+      margin-left: auto;
+      font-size: 12.5px;
     }
-    .status-check {
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+    .custom-tip__meta {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
     }
-    .issue-id {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: #64748b;
+    .custom-tip p {
+      margin-bottom: 10px;
     }
-    .issue-title {
-      font-size: 13px;
-      font-weight: 500;
-      color: #0f172a;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .issue-row--done .issue-title {
-      color: #64748b;
-      text-decoration: line-through;
-    }
-    .issue-tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .issue-tag--ui { background: #eef2ff; color: #4338ca; }
-    .issue-tag--a11y { background: #ecfdf5; color: #047857; }
-    .issue-tag--bug { background: #fef2f2; color: #b91c1c; }
-    .issue-tag--release { background: #fef3c7; color: #b45309; }
-    .issue-time {
-      font-size: 11.5px;
-      color: #94a3b8;
-      white-space: nowrap;
-      min-width: 58px;
-      text-align: right;
-    }
-    .issue-avatar {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      font-size: 10px;
-      font-weight: 700;
-      color: #0f172a;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .issue-empty {
-      padding: 24px;
-      text-align: center;
-      font-size: 13px;
-      color: #64748b;
-    }
-
-    /* Custom template card */
-    .tip-card__lead {
-      margin: 0 0 10px;
-      font-size: 13px;
-      color: #475569;
-      line-height: 1.5;
-    }
-    .tip-row {
+    .custom-tip__row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px solid #f1f5f9;
+      padding: 6px 0;
+      border-top: 1px solid var(--border-subtle);
       font-size: 12.5px;
-    }
-    .tip-row--last {
-      border-bottom: none;
-      padding-bottom: 2px;
-    }
-    .tip-row__label {
-      color: #64748b;
     }
     .kbd {
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 600;
-      color: #0f172a;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-bottom-width: 2px;
-      border-radius: 5px;
       padding: 1px 6px;
-    }
-    .tip-pill {
-      font-size: 11px;
-      font-weight: 600;
-      color: #334155;
-      background: #f1f5f9;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .tip-muted {
-      color: #0f172a;
-      font-weight: 500;
-    }
-
-    @media (max-width: 680px) {
-      .issue-row {
-        grid-template-columns: 20px 58px 1fr 24px;
-      }
-      .issue-tag,
-      .issue-time {
-        display: none;
-      }
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
     }
   `]
 })
-export class OverviewComponent {
+export class OverviewComponent implements OnInit {
+  readonly initialCap = 4;
+
   searchQuery = '';
-  statusFilter: 'all' | 'open' | 'done' = 'all';
+  statusFilter: IssueFilter = 'all';
   showCreate = false;
+  showAll = false;
+  expandedIssueId: string | null = null;
   newIssueTitle = '';
+  newIssueCategory: IssueCategory = 'Bug';
   private nextNum = 143;
 
   issues: IssueItem[] = [
     {
       id: 'FW-142',
       title: 'Keep popover inside viewport on mobile Safari',
-      tag: 'Bug',
+      category: 'Bug',
       done: false,
-      updated: '2h ago',
-      assignee: 'NT',
-      assigneeBg: '#dbeafe'
+      time: '2h ago',
+      assignee: 'Nicola T.',
+      description: 'Bottom-anchored popovers clip past the visual viewport when the iOS Safari toolbar collapses during auto-scroll.'
     },
     {
       id: 'FW-139',
       title: 'Focus dialog heading when step mounts',
-      tag: 'a11y',
+      category: 'a11y',
       done: false,
-      updated: '5h ago',
-      assignee: 'EL',
-      assigneeBg: '#dcfce7'
+      time: '5h ago',
+      assignee: 'Elena L.',
+      description: 'Move keyboard focus to the active step heading so screen reader users hear the title immediately after navigation.'
     },
     {
       id: 'FW-136',
       title: 'Add keyboard shortcut hint to quick create',
-      tag: 'UI',
+      category: 'UI',
       done: true,
-      updated: 'Yesterday',
-      assignee: 'MK',
-      assigneeBg: '#fef3c7'
+      time: 'Yesterday',
+      assignee: 'Marco K.',
+      description: 'Expose a subtle tooltip on the Create issue trigger documenting the C shortcut for keyboard-first workflows.'
     },
     {
       id: 'FW-131',
       title: 'Publish changelog notes for v2.5.0',
-      tag: 'Release',
+      category: 'Release',
       done: true,
-      updated: 'Yesterday',
-      assignee: 'NT',
-      assigneeBg: '#dbeafe'
+      time: 'Yesterday',
+      assignee: 'Nicola T.',
+      description: 'Summarize Angular 18 compatibility updates, custom counter template fixes, and bundle size reductions.'
     },
     {
       id: 'FW-128',
       title: 'Remove redundant scroll listener on destroy',
-      tag: 'Bug',
+      category: 'Bug',
       done: false,
-      updated: '2d ago',
-      assignee: 'EL',
-      assigneeBg: '#dcfce7'
+      time: '2d ago',
+      assignee: 'Elena L.',
+      description: 'Closing a tour mid-route leaves one window scroll subscription active until the next route transition completes.'
+    },
+    {
+      id: 'FW-124',
+      title: 'Preserve route query params when stepping back',
+      category: 'UI',
+      done: false,
+      time: '3d ago',
+      assignee: 'Marco K.',
+      description: 'Keep filter and tab query parameters intact when Joyride navigates back to an earlier route during a multi-page tour.'
+    },
+    {
+      id: 'FW-119',
+      title: 'Support RTL placement for left and right steps',
+      category: 'a11y',
+      done: false,
+      time: '4d ago',
+      assignee: 'Nicola T.',
+      description: 'Mirror horizontal offset calculations automatically when document direction is set to right-to-left.'
+    },
+    {
+      id: 'FW-115',
+      title: 'Document Observable step titles with ngx-translate',
+      category: 'Release',
+      done: false,
+      time: '5d ago',
+      assignee: 'Elena L.',
+      description: 'Add a short recipe showing how to stream translated titles and button copy into startTour options.'
     }
   ];
 
-  constructor(public readonly config: TourConfigService) {}
+  constructor(
+    public readonly config: TourConfigService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.syncOpenCount();
+    this.route.queryParamMap.subscribe((params) => {
+      const f = params.get('filter');
+      this.statusFilter = f === 'open' || f === 'done' ? f : 'all';
+      this.searchQuery = params.get('q') || '';
+    });
+  }
+
+  private syncOpenCount(): void {
+    this.config.openIssueCount = this.issues.filter((i) => !i.done).length;
+  }
 
   get completedCount(): number {
     return this.issues.filter((i) => i.done).length;
-  }
-
-  get progressPct(): number {
-    return this.issues.length ? Math.round((this.completedCount / this.issues.length) * 100) : 0;
   }
 
   get filteredIssues(): IssueItem[] {
@@ -568,21 +379,51 @@ export class OverviewComponent {
       if (this.statusFilter === 'open' && issue.done) return false;
       if (this.statusFilter === 'done' && !issue.done) return false;
       if (!q) return true;
-      return (
-        issue.id.toLowerCase().includes(q) ||
-        issue.title.toLowerCase().includes(q) ||
-        issue.tag.toLowerCase().includes(q)
-      );
+      return `${issue.id} ${issue.title} ${issue.category}`.toLowerCase().includes(q);
     });
   }
 
-  toggleIssue(issue: IssueItem): void {
-    issue.done = !issue.done;
-    issue.updated = 'Just now';
+  get visibleIssues(): IssueItem[] {
+    return this.showAll ? this.filteredIssues : this.filteredIssues.slice(0, this.initialCap);
   }
 
-  toggleCreate(): void {
-    this.showCreate = !this.showCreate;
+  setFilter(filter: IssueFilter): void {
+    this.statusFilter = filter;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { filter: filter === 'all' ? null : filter },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
+
+  onSearchChange(value: string): void {
+    this.searchQuery = value;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: value.trim() || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
+
+  toggleExpand(id: string): void {
+    this.expandedIssueId = this.expandedIssueId === id ? null : id;
+  }
+
+  toggleIssue(event: Event, issue: IssueItem): void {
+    event.stopPropagation();
+    issue.done = !issue.done;
+    this.syncOpenCount();
+  }
+
+  openCreator(): void {
+    this.showCreate = true;
+  }
+
+  cancelCreator(): void {
+    this.showCreate = false;
+    this.newIssueTitle = '';
   }
 
   addIssue(): void {
@@ -592,15 +433,16 @@ export class OverviewComponent {
       {
         id: `FW-${this.nextNum++}`,
         title,
-        tag: 'UI',
+        category: this.newIssueCategory,
         done: false,
-        updated: 'Just now',
-        assignee: 'NT',
-        assigneeBg: '#dbeafe'
+        time: 'Just now',
+        assignee: 'Nicola T.',
+        description: 'Created from the live Fieldwork demo app.'
       },
       ...this.issues
     ];
     this.newIssueTitle = '';
     this.showCreate = false;
+    this.syncOpenCount();
   }
 }

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   STEP_POSITIONS,
   StepPositionOption,
@@ -7,57 +7,81 @@ import {
   TourConfigService
 } from './tour-config.service';
 
+type QuickStartTab = 'module' | 'template' | 'service';
+
 @Component({
   selector: 'showcase-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   readonly swatches = THEME_SWATCHES;
   readonly positions = STEP_POSITIONS;
   readonly installCmd = 'npm install ngx-joyride';
 
   installCopied = false;
-  codeCopied = false;
-  quickStartTab: 'template' | 'service' | 'module' = 'template';
+  liveCodeCopied = false;
   quickStartCopied = false;
+  showCodeDrawer = false;
+  quickStartTab: QuickStartTab = 'module';
 
-  readonly quickStartSnippets: Record<'template' | 'service' | 'module', string> = {
-    module: `import { JoyrideModule } from 'ngx-joyride';
+  readonly quickStartSnippets: Record<QuickStartTab, string> = {
+    module: `import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { JoyrideModule } from 'ngx-joyride';
+import { AppComponent } from './app.component';
 
 @NgModule({
-  imports: [JoyrideModule.forRoot()],
+  declarations: [AppComponent],
+  imports: [
+    BrowserModule,
+    JoyrideModule.forRoot(),
+  ],
+  bootstrap: [AppComponent],
 })
 export class AppModule {}`,
     template: `<button
   joyrideStep="welcomeStep"
-  title="Welcome aboard"
+  title="Create your first project"
   text="Highlight any element with a single directive."
   stepPosition="bottom"
 >
   Create project
 </button>`,
-    service: `import { JoyrideService } from 'ngx-joyride';
+    service: `import { Component } from '@angular/core';
+import { JoyrideService } from 'ngx-joyride';
 
-constructor(private readonly joyride: JoyrideService) {}
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.component.html',
+})
+export class AppComponent {
+  constructor(private readonly joyrideService: JoyrideService) {}
 
-startTour() {
-  this.joyride.startTour({
-    steps: ['welcomeStep', 'chartStep@analytics'],
-    themeColor: '#4f46e5',
-    showCounter: true,
-    showPrevButton: true,
-  });
+  startTour() {
+    this.joyrideService.startTour({
+      steps: ['welcomeStep', 'chartStep@analytics'],
+      themeColor: '#111827',
+      showCounter: true,
+      showPrevButton: true,
+    });
+  }
 }`
   };
 
   constructor(
     public readonly config: TourConfigService,
-    public readonly router: Router
+    private readonly router: Router,
+    private readonly route: ActivatedRoute
   ) {}
 
-  get activeRoutePath(): string {
-    return this.router.url.replace(/^\//, '') || 'overview';
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const qs = params.get('qs');
+      if (qs === 'module' || qs === 'template' || qs === 'service') {
+        this.quickStartTab = qs;
+      }
+    });
   }
 
   selectSwatch(hex: string): void {
@@ -68,17 +92,35 @@ startTour() {
     this.config.stepDefaultPosition = pos;
   }
 
-  copyText(value: string, target: 'install' | 'code' | 'quickstart'): void {
+  selectQuickStart(tab: QuickStartTab): void {
+    this.quickStartTab = tab;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { qs: tab === 'module' ? null : tab },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
+
+  scrollToSection(event: Event, id: string): void {
+    event.preventDefault();
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  copyText(value: string, target: 'install' | 'live' | 'quickstart'): void {
     const done = () => {
       if (target === 'install') {
         this.installCopied = true;
-        setTimeout(() => (this.installCopied = false), 1600);
-      } else if (target === 'code') {
-        this.codeCopied = true;
-        setTimeout(() => (this.codeCopied = false), 1600);
+        setTimeout(() => (this.installCopied = false), 1800);
+      } else if (target === 'live') {
+        this.liveCodeCopied = true;
+        setTimeout(() => (this.liveCodeCopied = false), 1800);
       } else {
         this.quickStartCopied = true;
-        setTimeout(() => (this.quickStartCopied = false), 1600);
+        setTimeout(() => (this.quickStartCopied = false), 1800);
       }
     };
 
@@ -87,9 +129,16 @@ startTour() {
     } else {
       const textarea = document.createElement('textarea');
       textarea.value = value;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
       document.body.appendChild(textarea);
       textarea.select();
-      document.execCommand('copy');
+      try {
+        document.execCommand('copy');
+      } catch (_err) {
+        // ignore
+      }
       document.body.removeChild(textarea);
       done();
     }
