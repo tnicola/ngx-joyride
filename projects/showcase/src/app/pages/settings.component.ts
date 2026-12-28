@@ -1,26 +1,24 @@
 import { Component } from '@angular/core';
-import { TourConfigService } from '../tour-config.service';
 
 @Component({
   selector: 'showcase-settings',
   template: `
-    <div class="view-header">
-      <div>
+    <div class="view-head">
+      <div class="view-head__title">
         <h3>Settings</h3>
-        <p class="view-sub">Manage workspace defaults and team notifications.</p>
       </div>
     </div>
 
-    <div class="settings-card">
-      <div class="field-grid">
-        <label class="field">
+    <form class="settings-form" (ngSubmit)="save()">
+      <div class="settings-fields">
+        <label class="field-group">
           <span class="field-label">Workspace name</span>
-          <input type="text" class="field-input" [(ngModel)]="workspaceName" />
+          <input type="text" class="field-input" name="workspaceName" [(ngModel)]="workspaceName" />
         </label>
 
-        <label class="field">
+        <label class="field-group">
           <span class="field-label">Default branch</span>
-          <select class="field-input" [(ngModel)]="defaultBranch">
+          <select class="field-select" name="defaultBranch" [(ngModel)]="defaultBranch">
             <option value="main">main</option>
             <option value="master">master</option>
             <option value="develop">develop</option>
@@ -28,190 +26,85 @@ import { TourConfigService } from '../tour-config.service';
         </label>
       </div>
 
-      <div class="switch-list">
-        <label class="switch-row">
-          <span>
-            <strong>Release notifications in Slack</strong>
-            <small>Post a summary to #web-platform whenever a tag ships.</small>
-          </span>
-          <input type="checkbox" class="sw-input" [(ngModel)]="slackAlerts" />
-          <span class="sw-track" [style.background]="slackAlerts ? config.themeColor : null"></span>
-        </label>
+      <hr class="hairline" />
 
-        <label class="switch-row">
-          <span>
-            <strong>Auto-close stale issues after 30 days</strong>
-            <small>Archive inactive items without cycle assignment.</small>
+      <div class="settings-toggles">
+        <div class="toggle-with-tip">
+          <label class="toggle">
+            <input type="checkbox" name="slackAlerts" [(ngModel)]="slackAlerts" />
+            <span class="toggle__track" aria-hidden="true"></span>
+            <span>Release notifications in Slack</span>
+          </label>
+          <span class="tooltip-wrap">
+            <button type="button" class="tip-trigger" aria-label="About Slack notifications" aria-describedby="slackTip">?</button>
+            <span class="tooltip" role="tooltip" id="slackTip">Posts a summary to #web-platform whenever a tag ships</span>
           </span>
-          <input type="checkbox" class="sw-input" [(ngModel)]="autoCloseStale" />
-          <span class="sw-track" [style.background]="autoCloseStale ? config.themeColor : null"></span>
-        </label>
+        </div>
 
-        <label class="switch-row switch-row--last">
-          <span>
-            <strong>Show onboarding tour to new teammates</strong>
-            <small>Runs once on first sign-in across Issues, Activity, and Settings.</small>
+        <div class="toggle-with-tip">
+          <label class="toggle">
+            <input type="checkbox" name="autoCloseStale" [(ngModel)]="autoCloseStale" />
+            <span class="toggle__track" aria-hidden="true"></span>
+            <span>Auto-close stale issues after 30 days</span>
+          </label>
+          <span class="tooltip-wrap">
+            <button type="button" class="tip-trigger" aria-label="About stale issue archival" aria-describedby="staleTip">?</button>
+            <span class="tooltip" role="tooltip" id="staleTip">Archives inactive items without cycle assignment</span>
           </span>
-          <input type="checkbox" class="sw-input" [(ngModel)]="onboardingTour" />
-          <span class="sw-track" [style.background]="onboardingTour ? config.themeColor : null"></span>
-        </label>
+        </div>
+
+        <div class="toggle-with-tip">
+          <label class="toggle">
+            <input type="checkbox" name="onboardingTour" [(ngModel)]="onboardingTour" />
+            <span class="toggle__track" aria-hidden="true"></span>
+            <span>Onboarding tour for new teammates</span>
+          </label>
+          <span class="tooltip-wrap">
+            <button type="button" class="tip-trigger" aria-label="About onboarding tour" aria-describedby="onboardTip">?</button>
+            <span class="tooltip" role="tooltip" id="onboardTip">Runs once on first sign-in across Issues, Activity, and Settings</span>
+          </span>
+        </div>
       </div>
 
-      <div class="settings-footer">
-        <span class="saved-note" *ngIf="savedAt">Saved at {{ savedAt }}</span>
-        <button
-          type="button"
-          class="save-btn"
+      <div class="settings-actions">
+        <span
+          class="step-anchor"
           joyrideStep="settingsSave"
-          title="Guide users through settings"
-          text="Walk new users straight to key workspace controls across routes, then return cleanly when done."
-          [style.background]="config.themeColor"
-          (click)="save()"
+          title="Guide form workflows"
+          text="Walk through workspace configuration across tabs and point users to the save action when ready."
         >
-          Save changes
-        </button>
+          <button type="submit" class="btn btn--secondary btn--sm">Save settings</button>
+        </span>
+        <span class="saved-status muted" role="status" aria-live="polite">{{ savedMessage }}</span>
       </div>
-    </div>
+    </form>
   `,
   styles: [`
-    .view-header {
-      margin-bottom: 16px;
+    .settings-form {
+      max-width: 560px;
     }
-    .view-header h3 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      color: #0f172a;
-      letter-spacing: -0.015em;
-    }
-    .view-sub {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      color: #64748b;
-    }
-
-    .settings-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      background: #ffffff;
-      overflow: hidden;
-    }
-    .field-grid {
+    .settings-fields {
       display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 14px;
-      padding: 18px 20px;
-      border-bottom: 1px solid #f1f5f9;
+      grid-template-columns: 1fr 180px;
+      gap: 16px;
     }
-    .field {
+    .settings-toggles {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      align-items: flex-start;
+      gap: 14px;
     }
-    .field-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #334155;
-    }
-    .field-input {
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 13px;
-      color: #0f172a;
-      background: #ffffff;
-      outline: none;
-    }
-    .field-input:focus {
-      border-color: #64748b;
-    }
-
-    .switch-list {
-      padding: 4px 20px;
-    }
-    .switch-row {
-      position: relative;
+    .settings-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 13px 0;
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-    }
-    .switch-row--last {
-      border-bottom: none;
-    }
-    .switch-row strong {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #0f172a;
-    }
-    .switch-row small {
-      display: block;
-      font-size: 12px;
-      color: #64748b;
-      margin-top: 1px;
-    }
-    .sw-input {
-      position: absolute;
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .sw-track {
-      position: relative;
-      width: 36px;
-      height: 20px;
-      border-radius: 999px;
-      background: #cbd5e1;
-      flex-shrink: 0;
-      transition: background 0.15s ease;
-    }
-    .sw-track::after {
-      content: '';
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-      transition: transform 0.15s ease;
-    }
-    .sw-input:checked + .sw-track::after {
-      transform: translateX(16px);
-    }
-
-    .settings-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
       gap: 12px;
-      padding: 12px 20px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
+      margin-top: 24px;
     }
-    .saved-note {
-      font-size: 12px;
-      font-weight: 500;
-      color: #047857;
+    .saved-status {
+      font-size: 13px;
     }
-    .save-btn {
-      border: none;
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-    .save-btn:hover { opacity: 0.9; }
-
-    @media (max-width: 640px) {
-      .field-grid {
+    @media (max-width: 860px) {
+      .settings-fields {
         grid-template-columns: 1fr;
       }
     }
@@ -223,11 +116,14 @@ export class SettingsComponent {
   slackAlerts = true;
   autoCloseStale = false;
   onboardingTour = true;
-  savedAt: string | null = null;
-
-  constructor(public readonly config: TourConfigService) {}
+  savedMessage = '';
 
   save(): void {
-    this.savedAt = new Date().toTimeString().slice(0, 8);
+    this.savedMessage = 'Saved';
+    setTimeout(() => {
+      if (this.savedMessage === 'Saved') {
+        this.savedMessage = '';
+      }
+    }, 2200);
   }
 }

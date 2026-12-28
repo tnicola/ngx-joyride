@@ -1,317 +1,266 @@
 import { Component } from '@angular/core';
-import { TourConfigService } from '../tour-config.service';
+
+interface ReleaseEntry {
+  version: string;
+  env: 'Production' | 'Staging';
+  status: 'Healthy' | 'Degraded';
+  sha: string;
+  time: string;
+  notes: string;
+}
 
 @Component({
   selector: 'showcase-analytics',
   template: `
-    <div class="view-header">
-      <div>
+    <div class="view-head">
+      <div class="view-head__title">
         <h3>Activity</h3>
-        <p class="view-sub">Cycle 14 · Web Platform</p>
       </div>
-      <span class="range-pill">7 days</span>
     </div>
 
-    <div
-      class="chart-card"
+    <section
       joyrideStep="velocityChart"
-      title="Multi-route navigation"
-      text="ngx-joyride switched the Angular Router to /analytics and spotlighted this velocity view automatically."
+      title="Navigate across routes"
+      text="Using stepName@route automatically navigates Angular Router views before measuring the target element."
     >
-      <div class="chart-head">
-        <strong>Cycle Velocity</strong>
-        <div class="legend">
-          <span class="legend-item">
-            <span class="legend-swatch" [style.background]="config.themeColor"></span>
-            Closed
-          </span>
-          <span class="legend-item">
-            <span class="legend-swatch legend-swatch--muted"></span>
-            Opened
-          </span>
+      <div class="pane-head">
+        <div class="pane-head__title">
+          <h4>Cycle velocity</h4>
+          <span class="muted">Last 7 days</span>
+        </div>
+        <div class="chart-legend" aria-hidden="true">
+          <span class="chart-legend__item"><span class="legend-swatch legend-swatch--closed"></span>Closed</span>
+          <span class="chart-legend__item"><span class="legend-swatch legend-swatch--opened"></span>Opened</span>
         </div>
       </div>
 
-      <div class="chart-area">
-        <div class="grid-lines" aria-hidden="true">
-          <div class="grid-line"><span>20</span></div>
-          <div class="grid-line"><span>10</span></div>
-          <div class="grid-line"><span>0</span></div>
-        </div>
-
-        <div class="bars">
-          <div class="bar-group" *ngFor="let day of days">
-            <div class="bar-pair">
-              <div class="bar-col">
-                <span class="bar-val">{{ day.closed }}</span>
-                <div
-                  class="bar bar--closed"
-                  [style.height.%]="day.closed * 5"
-                  [style.background]="config.themeColor"
-                ></div>
-              </div>
-              <div class="bar-col">
-                <span class="bar-val">{{ day.opened }}</span>
-                <div class="bar bar--opened" [style.height.%]="day.opened * 5"></div>
-              </div>
+      <div class="bar-chart" role="img" aria-label="Cycle velocity bar chart over the last 7 days">
+        <div class="bar-day" *ngFor="let day of days">
+          <div class="bar-pair">
+            <div class="bar-col">
+              <span class="bar-val">{{ day.closed }}</span>
+              <div class="bar bar--closed" [style.height.px]="barHeight(day.closed)"></div>
             </div>
-            <span class="bar-label">{{ day.label }}</span>
+            <div class="bar-col">
+              <span class="bar-val">{{ day.opened }}</span>
+              <div class="bar bar--opened" [style.height.px]="barHeight(day.opened)"></div>
+            </div>
+          </div>
+          <span class="bar-date">{{ day.date }}</span>
+        </div>
+      </div>
+    </section>
+
+    <hr class="hairline" />
+
+    <section>
+      <div class="pane-head">
+        <h4>Recent releases</h4>
+      </div>
+
+      <div class="list-table" role="list">
+        <div class="list-item" role="listitem" *ngFor="let rel of releases">
+          <button
+            type="button"
+            class="list-row"
+            [attr.aria-expanded]="expandedVersion === rel.version"
+            (click)="toggleRelease(rel.version)"
+          >
+            <span class="release-version">{{ rel.version }}</span>
+            <span class="release-env">{{ rel.env }}</span>
+            <span class="release-status">
+              <span *ngIf="rel.status === 'Degraded'; else healthyText" class="badge badge--degraded">Degraded</span>
+              <ng-template #healthyText>Healthy</ng-template>
+            </span>
+            <span class="release-sha">{{ rel.sha }}</span>
+            <span class="list-row__time">{{ rel.time }}</span>
+            <span class="list-row__chevron" aria-hidden="true">{{ expandedVersion === rel.version ? '⌄' : '›' }}</span>
+          </button>
+
+          <div class="list-detail list-detail--flush" *ngIf="expandedVersion === rel.version">
+            <p class="list-detail__desc">{{ rel.notes }}</p>
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="releases-card">
-      <div class="releases-head">Recent Releases</div>
-      <div class="release-row" *ngFor="let rel of releases">
-        <span class="rel-tag">{{ rel.version }}</span>
-        <span class="rel-env" [class.rel-env--prod]="rel.env === 'Production'">{{ rel.env }}</span>
-        <span class="rel-status">
-          <span class="rel-dot"></span>
-          {{ rel.status }}
-        </span>
-        <span class="rel-sha">{{ rel.commit }}</span>
-        <span class="rel-time">{{ rel.when }}</span>
-      </div>
-    </div>
+    </section>
   `,
   styles: [`
-    .view-header {
+    .pane-head {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
+      align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
-    }
-    .view-header h3 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      color: #0f172a;
-      letter-spacing: -0.015em;
-    }
-    .view-sub {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      color: #64748b;
-    }
-    .range-pill {
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      padding: 4px 10px;
-    }
-
-    .chart-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 16px 18px 14px;
-      background: #ffffff;
       margin-bottom: 14px;
     }
-    .chart-head {
+    .pane-head__title {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      font-size: 13px;
+      align-items: baseline;
+      gap: 8px;
     }
-    .legend {
+    .pane-head h4 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .chart-legend {
       display: inline-flex;
+      align-items: center;
       gap: 14px;
       font-size: 12px;
-      color: #64748b;
+      color: var(--text-muted);
     }
-    .legend-item {
+    .chart-legend__item {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
     .legend-swatch {
-      width: 9px;
-      height: 9px;
-      border-radius: 3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
     }
-    .legend-swatch--muted {
-      background: #cbd5e1;
+    .legend-swatch--closed {
+      background: var(--text-primary);
     }
-
-    .chart-area {
-      position: relative;
-      padding-left: 26px;
+    .legend-swatch--opened {
+      background: var(--border-strong);
     }
-    .grid-lines {
-      position: absolute;
-      inset: 16px 0 22px 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      pointer-events: none;
-    }
-    .grid-line {
-      border-top: 1px dashed #e2e8f0;
-      position: relative;
-    }
-    .grid-line span {
-      position: absolute;
-      left: 0;
-      top: -8px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: #94a3b8;
-    }
-
-    .bars {
-      position: relative;
+    .bar-chart {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 10px;
-      height: 156px;
+      gap: 16px;
+      align-items: end;
+      height: 152px;
+      padding: 18px 8px 0;
+      border-bottom: 1px solid var(--border);
     }
-    .bar-group {
+    .bar-day {
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
+      align-items: center;
       height: 100%;
+      justify-content: flex-end;
+      gap: 8px;
     }
     .bar-pair {
-      flex: 1;
       display: flex;
       align-items: flex-end;
-      justify-content: center;
-      gap: 4px;
-      padding-top: 16px;
+      gap: 5px;
+      height: 112px;
     }
     .bar-col {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
+      gap: 3px;
       height: 100%;
-      width: 14px;
     }
     .bar-val {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: #94a3b8;
-      margin-bottom: 2px;
+      font-size: 11px;
+      color: var(--text-muted);
       line-height: 1;
     }
     .bar {
-      width: 100%;
-      border-radius: 4px 4px 2px 2px;
-      min-height: 4px;
-      transition: height 0.25s ease;
+      width: 14px;
+      border-radius: 3px 3px 0 0;
     }
-    .bar--closed { opacity: 0.9; }
-    .bar--opened { background: #cbd5e1; }
-    .bar-label {
-      margin-top: 6px;
-      text-align: center;
-      font-size: 11px;
-      color: #64748b;
-      white-space: nowrap;
+    .bar--closed {
+      background: var(--text-primary);
     }
-
-    .releases-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      background: #ffffff;
-      overflow: hidden;
+    .bar--opened {
+      background: var(--border-strong);
     }
-    .releases-head {
-      padding: 10px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #475569;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
+    .bar-date {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-bottom: 8px;
     }
-    .release-row {
-      display: grid;
-      grid-template-columns: 76px 96px 1fr 80px 80px;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 12.5px;
-    }
-    .release-row:last-child { border-bottom: none; }
-    .rel-tag {
+    .release-version {
       font-family: var(--font-mono);
-      font-weight: 600;
-      font-size: 12px;
-      color: #0f172a;
-    }
-    .rel-env {
-      font-size: 11px;
-      font-weight: 600;
-      color: #475569;
-      background: #f1f5f9;
-      padding: 2px 8px;
-      border-radius: 999px;
-      width: fit-content;
-    }
-    .rel-env--prod {
-      background: #eef2ff;
-      color: #4338ca;
-    }
-    .rel-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #047857;
+      font-size: 13px;
       font-weight: 500;
-      font-size: 12px;
+      width: 66px;
+      flex-shrink: 0;
     }
-    .rel-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10b981;
+    .release-env {
+      font-size: 13px;
+      color: var(--text-secondary);
+      width: 88px;
+      flex-shrink: 0;
     }
-    .rel-sha {
+    .release-status {
+      flex: 1 1 auto;
+      min-width: 90px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .release-sha {
       font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: #64748b;
-    }
-    .rel-time {
-      font-size: 11.5px;
-      color: #94a3b8;
+      font-size: 12px;
+      color: var(--text-muted);
+      width: 72px;
       text-align: right;
-      white-space: nowrap;
+      flex-shrink: 0;
     }
-
-    @media (max-width: 680px) {
-      .release-row {
-        grid-template-columns: 70px 1fr auto;
-      }
-      .rel-env,
-      .rel-sha {
+    @media (max-width: 640px) {
+      .release-sha {
         display: none;
+      }
+      .bar-chart {
+        gap: 8px;
+      }
+      .bar {
+        width: 10px;
       }
     }
   `]
 })
 export class AnalyticsComponent {
+  expandedVersion: string | null = null;
+
   readonly days = [
-    { label: 'Dec 16', closed: 9, opened: 6 },
-    { label: 'Dec 17', closed: 14, opened: 8 },
-    { label: 'Dec 18', closed: 11, opened: 10 },
-    { label: 'Dec 19', closed: 18, opened: 7 },
-    { label: 'Dec 20', closed: 15, opened: 9 },
-    { label: 'Dec 21', closed: 6, opened: 4 },
-    { label: 'Dec 22', closed: 13, opened: 5 }
+    { date: 'Dec 16', closed: 9, opened: 6 },
+    { date: 'Dec 17', closed: 14, opened: 8 },
+    { date: 'Dec 18', closed: 11, opened: 10 },
+    { date: 'Dec 19', closed: 18, opened: 7 },
+    { date: 'Dec 20', closed: 15, opened: 9 },
+    { date: 'Dec 21', closed: 6, opened: 4 },
+    { date: 'Dec 22', closed: 13, opened: 5 }
   ];
 
-  readonly releases = [
-    { version: 'v2.5.0', env: 'Production', status: 'Healthy', commit: 'a4f91c2', when: '14m ago' },
-    { version: 'v2.4.2', env: 'Staging', status: 'Healthy', commit: '8c12e0b', when: 'Yesterday' },
-    { version: 'v2.4.1', env: 'Production', status: 'Healthy', commit: '3d90f44', when: '4d ago' }
+  readonly releases: ReleaseEntry[] = [
+    {
+      version: 'v2.5.0',
+      env: 'Production',
+      status: 'Healthy',
+      sha: 'a4f91c2',
+      time: '14m ago',
+      notes: 'Ships viewport clamping fixes, cleaner Observable text handling, and updated peer dependency ranges.'
+    },
+    {
+      version: 'v2.4.2',
+      env: 'Staging',
+      status: 'Degraded',
+      sha: '8c12e0b',
+      time: 'Yesterday',
+      notes: 'Elevated scroll recalculation latency on Safari 17 when stepping across lazy-loaded routes. Fix queued in FW-128.'
+    },
+    {
+      version: 'v2.4.1',
+      env: 'Production',
+      status: 'Healthy',
+      sha: '3d90f44',
+      time: '4d ago',
+      notes: 'Patch release resolving duplicate step counter labels when custom templates omit the default footer.'
+    }
   ];
 
-  constructor(public readonly config: TourConfigService) {}
+  barHeight(value: number): number {
+    return Math.round((value / 18) * 90);
+  }
+
+  toggleRelease(version: string): void {
+    this.expandedVersion = this.expandedVersion === version ? null : version;
+  }
 }
