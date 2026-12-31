@@ -92,6 +92,7 @@ export class JoyrideStepComponent implements OnInit, OnDestroy, AfterViewInit {
     @Input() step?: JoyrideStep;
     @ViewChild('stepHolder', { static: true }) stepHolder: ElementRef;
     @ViewChild('stepContainer', { static: true }) stepContainer: ElementRef;
+    @ViewChild('stepTitle', { static: true }) stepTitle: ElementRef;
 
     constructor(
         private injector: Injector,
@@ -162,6 +163,19 @@ export class JoyrideStepComponent implements OnInit, OnDestroy, AfterViewInit {
             );
         }
         this.drawStep();
+        this.focusTitle();
+    }
+
+    private focusTitle(): void {
+        const titleEl = this.stepTitle && this.stepTitle.nativeElement;
+        if (!titleEl || typeof titleEl.focus !== 'function') {
+            return;
+        }
+        try {
+            titleEl.focus({ preventScroll: true });
+        } catch {
+            titleEl.focus();
+        }
     }
 
     private checkRedraw(val) {

@@ -116,7 +116,7 @@ export class JoyrideBackdropService {
         this.renderer.addClass(this.backdropBottom, 'joyride-backdrop');
         this.renderer.addClass(this.backdropBottom, 'backdrop-bottom');
         this.renderer.setStyle(this.backdropBottom, 'width', '100%');
-        this.renderer.setStyle(this.backdropBottom, 'height', '100%');
+        this.renderer.setStyle(this.backdropBottom, 'flex-grow', '1');
         this.renderer.setStyle(this.backdropBottom, 'background-color', `rgba(${this.optionsService.getBackdropColor()}, 0.7)`);
         this.renderer.appendChild(this.backdropContent, this.backdropBottom);
 

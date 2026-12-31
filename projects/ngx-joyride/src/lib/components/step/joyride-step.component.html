@@ -1,10 +1,10 @@
 <div #stepHolder class="joyride-step__holder" [id]="'joyride-step-' + step.name" [style.top.px]="topPosition" [style.left.px]="leftPosition">
     <joyride-arrow *ngIf="showArrow" class="joyride-step__arrow" [position]="arrowPosition" [style.top.px]="arrowTopPosition"
         [style.left.px]="arrowLeftPosition"></joyride-arrow>
-    <div #stepContainer class="joyride-step__container">
+    <div #stepContainer class="joyride-step__container" role="dialog">
         <joy-close-button class="joyride-step__close" (click)="close()"></joy-close-button>
         <div class="joyride-step__header">
-            <div class="joyride-step__title" [style.color]="themeColor">{{ title | async }}</div>
+            <div #stepTitle class="joyride-step__title" tabindex="-1" [style.color]="themeColor">{{ title | async }}</div>
         </div>
         <div class="joyride-step__body">
             <ng-container *ngTemplateOutlet="customContent ? customContent : defaultContent; context: ctx"></ng-container>
