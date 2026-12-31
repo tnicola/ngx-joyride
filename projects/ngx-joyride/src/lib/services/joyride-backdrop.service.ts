@@ -36,9 +36,19 @@ export class JoyrideBackdropService {
     }
 
     draw(step: JoyrideStep) {
+        this.syncScrollOffsets();
         this.elementRef = step.targetViewContainer;
         this.targetAbsoluteTop = this.getTargetTotalTop(step);
         this.targetAbsoluteLeft = this.getTargetTotalLeft(step);
+
+        const backdropTopHeight = Math.max(
+            0,
+            step.isElementOrAncestorFixed ? this.targetAbsoluteTop : this.targetAbsoluteTop - this.lastYScroll
+        );
+        const backdropLeftWidth = Math.max(
+            0,
+            step.isElementOrAncestorFixed ? this.targetAbsoluteLeft : this.targetAbsoluteLeft - this.lastXScroll
+        );
 
         this.currentBackdropContainer = this.renderer.createElement('div');
         this.renderer.addClass(this.currentBackdropContainer, 'backdrop-container');
@@ -62,7 +72,7 @@ export class JoyrideBackdropService {
         this.renderer.addClass(this.backdropTop, 'joyride-backdrop');
         this.renderer.addClass(this.backdropTop, 'backdrop-top');
         this.renderer.setStyle(this.backdropTop, 'width', '100%');
-        this.renderer.setStyle(this.backdropTop, 'height', this.targetAbsoluteTop - this.lastYScroll + 'px');
+        this.renderer.setStyle(this.backdropTop, 'height', backdropTopHeight + 'px');
         this.renderer.setStyle(this.backdropTop, 'flex-shrink', '0');
         this.renderer.setStyle(this.backdropTop, 'background-color', `rgba(${this.optionsService.getBackdropColor()}, 0.7)`);
         this.renderer.appendChild(this.backdropContent, this.backdropTop);
@@ -85,7 +95,7 @@ export class JoyrideBackdropService {
         this.renderer.addClass(this.leftBackdrop, 'joyride-backdrop');
         this.renderer.addClass(this.leftBackdrop, 'backdrop-left');
         this.renderer.setStyle(this.leftBackdrop, 'flex-shrink', '0');
-        this.renderer.setStyle(this.leftBackdrop, 'width', this.targetAbsoluteLeft - this.lastXScroll + 'px');
+        this.renderer.setStyle(this.leftBackdrop, 'width', backdropLeftWidth + 'px');
         this.renderer.setStyle(this.leftBackdrop, 'background-color', `rgba(${this.optionsService.getBackdropColor()}, 0.7)`);
         this.renderer.appendChild(this.backdropMiddleContent, this.leftBackdrop);
 
@@ -124,6 +134,12 @@ export class JoyrideBackdropService {
         this.targetAbsoluteTop = this.getTargetTotalTop(step);
         this.handleVerticalScroll(step);
         this.handleHorizontalScroll(step);
+    }
+
+    private syncScrollOffsets() {
+        const offsets = this.documentService.getScrollOffsets();
+        this.lastXScroll = offsets ? offsets.x || 0 : 0;
+        this.lastYScroll = offsets ? offsets.y || 0 : 0;
     }
 
     private getTargetTotalTop(step: JoyrideStep) {
