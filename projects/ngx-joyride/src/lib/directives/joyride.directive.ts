@@ -62,17 +62,18 @@ export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
     counterTemplate?: TemplateRef<any>;
 
     @Output()
-    prev?: EventEmitter<any> = new EventEmitter<any>();
+    prev: EventEmitter<any> = new EventEmitter<any>();
 
     @Output()
-    next?: EventEmitter<any> = new EventEmitter<any>();
+    next: EventEmitter<any> = new EventEmitter<any>();
 
     @Output()
-    done?: EventEmitter<any> = new EventEmitter<any>();
+    done: EventEmitter<any> = new EventEmitter<any>();
 
     private windowRef: Window;
     private step: JoyrideStep;
     private subscriptions: Subscription[] = [];
+    private viewInitialized = false;
 
     constructor(
         private readonly joyrideStepsContainer: JoyrideStepsContainerService,
@@ -108,12 +109,29 @@ export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
             this.isElementFixed(this.viewContainerRef.element) ||
             this.isAncestorsFixed(this.viewContainerRef.element.nativeElement.parentElement);
 
+        this.viewInitialized = true;
         this.joyrideStepsContainer.addStep(this.step);
     }
 
     ngOnChanges(changes: SimpleChanges) {
         if (changes['title'] || changes['text']) {
             this.setAsyncFields(this.step);
+        }
+        if (changes['stepContent']) {
+            this.step.stepContent = this.stepContent;
+        }
+        if (changes['stepContentParams']) {
+            this.step.stepContentParams = this.stepContentParams;
+        }
+        if (changes['stepPosition']) {
+            this.step.position = this.stepPosition;
+        }
+        if (this.viewInitialized && changes['name'] && !changes['name'].firstChange) {
+            this.joyrideStepsContainer.removeStep(this.step);
+            this.step.name = this.name;
+            if (this.name) {
+                this.joyrideStepsContainer.addStep(this.step);
+            }
         }
     }
 
@@ -153,6 +171,9 @@ export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        if (this.viewInitialized) {
+            this.joyrideStepsContainer.removeStep(this.step);
+        }
         this.subscriptions.forEach(sub => {
             sub.unsubscribe();
         });

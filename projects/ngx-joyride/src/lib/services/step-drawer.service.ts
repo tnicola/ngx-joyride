@@ -44,7 +44,12 @@ export class StepDrawerService {
     }
 
     remove(step: JoyrideStep) {
-        this.appRef.detachView(this.refMap[step.name].hostView);
-        this.refMap[step.name].destroy();
+        const ref = this.refMap[step.name];
+        if (!ref) {
+            return;
+        }
+        this.appRef.detachView(ref.hostView);
+        ref.destroy();
+        delete this.refMap[step.name];
     }
 }

@@ -346,5 +346,31 @@ describe('JorideDirective', () => {
             expect(emitTextSpy).not.toHaveBeenCalled();
             expect(emitTitleSpy).not.toHaveBeenCalled();
         });
+
+        it('should remove old step, update name, and re-add when name changes after view init (#696)', () => {
+            fixture.detectChanges();
+            const addedStep = stepContainerService.addStep.calls.argsFor(0)[0];
+            stepContainerService.addStep.calls.reset();
+
+            joyDirective.name = 'newStepName';
+            joyDirective.ngOnChanges({
+                name: new SimpleChange('myStep', 'newStepName', false)
+            });
+
+            expect(stepContainerService.removeStep).toHaveBeenCalledWith(addedStep);
+            expect(addedStep.name).toBe('newStepName');
+            expect(stepContainerService.addStep).toHaveBeenCalledWith(addedStep);
+        });
+    });
+
+    describe('ngOnDestroy (#696)', () => {
+        it('should remove the step from stepContainerService when destroyed', () => {
+            fixture.detectChanges();
+            const addedStep = stepContainerService.addStep.calls.argsFor(0)[0];
+
+            joyDirective.ngOnDestroy();
+
+            expect(stepContainerService.removeStep).toHaveBeenCalledWith(addedStep);
+        });
     });
 });

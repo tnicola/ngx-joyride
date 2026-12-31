@@ -619,4 +619,29 @@ describe('JoyrideStepService', () => {
             expect(FAKE_DOCUMENT.documentElement.style.scrollBehavior).toBe('smooth');
         }));
     });
+
+    describe('close() cancels pending steps (#60)', () => {
+        it('should NOT draw step 0 or backdrop if close() is called before waitingTime elapses', fakeAsync(() => {
+            optionsService.getWaitingTime.and.returnValue(200);
+            joyrideStepService.startTour();
+            joyrideStepService.close();
+            tick(200);
+
+            expect(stepDrawerService.draw).not.toHaveBeenCalled();
+            expect(backdropService.draw).not.toHaveBeenCalled();
+        }));
+
+        it('should NOT draw step 1 if close() is called immediately after next() before waitingTime elapses', fakeAsync(() => {
+            optionsService.getWaitingTime.and.returnValue(200);
+            joyrideStepService.startTour();
+            tick(200);
+            expect(stepDrawerService.draw).toHaveBeenCalledTimes(1);
+
+            joyrideStepService.next();
+            joyrideStepService.close();
+            tick(200);
+
+            expect(stepDrawerService.draw).toHaveBeenCalledTimes(1);
+        }));
+    });
 });
