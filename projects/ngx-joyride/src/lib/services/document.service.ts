@@ -14,6 +14,7 @@ export interface IDocumentService {
     setDocumentHeight();
 
     getDocumentHeight(): number;
+    getScrollOffsets(): { x: number; y: number };
     isParentScrollable(elementRef: ElementRef): boolean;
     isElementBeyondOthers(
         elementRef: ElementRef,
@@ -84,32 +85,31 @@ export class DocumentService implements IDocumentService {
         isElementFixed: boolean,
         keywordToDiscard: string
     ) {
-        const x1 = isElementFixed
-            ? this.getElementFixedLeft(elementRef)
-            : this.getElementAbsoluteLeft(elementRef);
-        const y1 = isElementFixed
-            ? this.getElementFixedTop(elementRef)
-            : this.getElementAbsoluteTop(elementRef);
-        const x2 =
-            x1 + elementRef.nativeElement.getBoundingClientRect().width - 1;
-        const y2 =
-            y1 + elementRef.nativeElement.getBoundingClientRect().height - 1;
+        const rect = elementRef.nativeElement.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const insetY = rect.height > 2 ? 1 : rect.height / 2;
+        const y1 = rect.top + insetY;
+        const y2 = rect.top + rect.height - insetY;
 
         const elements1 = this.DOMService.getNativeDocument().elementsFromPoint(
-            x1,
+            x,
             y1
         );
         const elements2 = this.DOMService.getNativeDocument().elementsFromPoint(
-            x2,
+            x,
             y2
         );
 
-        if (elements1.length === 0 && elements2.length === 0) return 1;
+        if (elements1.length === 0 || elements2.length === 0) return 1;
         if (
-            this.getFirstElementWithoutKeyword(elements1, keywordToDiscard) !==
-                elementRef.nativeElement ||
-            this.getFirstElementWithoutKeyword(elements2, keywordToDiscard) !==
-                elementRef.nativeElement
+            !this.isElementOrDescendant(
+                elementRef.nativeElement,
+                this.getFirstElementWithoutKeyword(elements1, keywordToDiscard)
+            ) ||
+            !this.isElementOrDescendant(
+                elementRef.nativeElement,
+                this.getFirstElementWithoutKeyword(elements2, keywordToDiscard)
+            )
         ) {
             return 2;
         }
@@ -219,7 +219,7 @@ export class DocumentService implements IDocumentService {
         );
     }
 
-    private getScrollOffsets() {
+    getScrollOffsets(): { x: number; y: number } {
         const winReference = this.DOMService.getNativeWindow();
         const docReference = this.DOMService.getNativeDocument();
 
@@ -263,16 +263,25 @@ export class DocumentService implements IDocumentService {
         return parents;
     }
 
+    private isElementOrDescendant(target: any, hit: any): boolean {
+        if (!hit) {
+            return false;
+        }
+        return (
+            hit === target ||
+            (typeof target.contains === 'function' && target.contains(hit))
+        );
+    }
+
     private getFirstElementWithoutKeyword(
         elements: Element[],
         keyword: string
     ): Element {
-        while (
-            elements[0] &&
-            elements[0].classList.toString().includes(keyword)
-        ) {
-            elements.shift();
+        for (const element of elements) {
+            if (element && !element.classList.toString().includes(keyword)) {
+                return element;
+            }
         }
-        return elements[0];
+        return undefined;
     }
 }

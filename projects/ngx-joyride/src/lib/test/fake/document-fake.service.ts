@@ -7,6 +7,7 @@ export class DocumentServiceFake implements IDocumentService {
     getElementAbsoluteLeft: jasmine.Spy = jasmine.createSpy('getElementAbsoluteLeft');
     setDocumentHeight: jasmine.Spy = jasmine.createSpy('setDocumentHeight');
     getDocumentHeight: jasmine.Spy = jasmine.createSpy('getDocumentHeight');
+    getScrollOffsets: jasmine.Spy = jasmine.createSpy('getScrollOffsets').and.returnValue({ x: 0, y: 0 });
     getElementFixedTop: jasmine.Spy = jasmine.createSpy('getElementFixedTop');
     getElementFixedLeft: jasmine.Spy = jasmine.createSpy('getElementFixedLeft');
     isElementBeyondOthers: jasmine.Spy = jasmine.createSpy('isElementBeyondOthers');

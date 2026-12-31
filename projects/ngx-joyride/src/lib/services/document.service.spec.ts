@@ -657,6 +657,80 @@ describe('DocumentService', () => {
 
                 expect(result).toBe(3);
             });
+
+            it('should pass viewport coordinates to elementsFromPoint even when scrolled and not fixed', () => {
+                const scrolledTarget = new FakeElementRef();
+                scrolledTarget.nativeElement.getBoundingClientRect = () => ({
+                    left: 100,
+                    top: 200,
+                    width: 80,
+                    height: 40
+                });
+                domRefService.getNativeWindow.and.returnValue({
+                    innerHeight: 900,
+                    pageXOffset: 25,
+                    pageYOffset: 450,
+                    scrollTo: jasmine.createSpy('scrollTo')
+                });
+                fakeDoc.elementsFromPoint.calls.reset();
+                fakeDoc.elementsFromPoint.and.returnValue([
+                    scrolledTarget.nativeElement
+                ]);
+                domRefService.getNativeDocument.and.returnValue(fakeDoc);
+
+                const result = documentService.isElementBeyondOthers(
+                    scrolledTarget,
+                    false,
+                    'backdrop'
+                );
+
+                expect(result).toBe(3);
+                expect(fakeDoc.elementsFromPoint.calls.argsFor(0)).toEqual([
+                    140,
+                    201
+                ]);
+                expect(fakeDoc.elementsFromPoint.calls.argsFor(1)).toEqual([
+                    140,
+                    239
+                ]);
+            });
+
+            it('should return 3 when elementsFromPoint returns a descendant of the target element', () => {
+                const child = { classList: 'childClass' };
+                const parentTarget = new FakeElementRef();
+                parentTarget.nativeElement.contains = (node: any) =>
+                    node === child;
+                fakeDoc.elementsFromPoint.and.returnValue([
+                    backdropElement.nativeElement,
+                    child,
+                    parentTarget.nativeElement
+                ]);
+                domRefService.getNativeDocument.and.returnValue(fakeDoc);
+
+                const result = documentService.isElementBeyondOthers(
+                    parentTarget,
+                    false,
+                    'backdrop'
+                );
+
+                expect(result).toBe(3);
+            });
+
+            it('should return 1 when one edge is offscreen (elementsFromPoint returns [] for one edge)', () => {
+                fakeDoc.elementsFromPoint.and.returnValues(
+                    [],
+                    [target.nativeElement]
+                );
+                domRefService.getNativeDocument.and.returnValue(fakeDoc);
+
+                const result = documentService.isElementBeyondOthers(
+                    target,
+                    false,
+                    'backdrop'
+                );
+
+                expect(result).toBe(1);
+            });
         });
 
         describe('isParentScrollable', () => {

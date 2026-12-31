@@ -92,6 +92,21 @@ describe('JoyrideBackdropService', () => {
             let backdropMiddleContainer = document.getElementsByClassName('backdrop-container')[0];
             expect(backdropMiddleContainer.id).toBe('backdrop-myStep');
         });
+
+        it('should sync scroll offsets when drawing on an already-scrolled page', () => {
+            STEP.isElementOrAncestorFixed = false;
+            documentService.getScrollOffsets.and.returnValue({ x: 20, y: 300 });
+            documentService.getElementAbsoluteTop.and.returnValue(400);
+            documentService.getElementAbsoluteLeft.and.returnValue(120);
+
+            backdropService.draw(STEP);
+
+            let backdropTop = document.getElementsByClassName('joyride-backdrop backdrop-top')[0];
+            let backdropLeft = document.getElementsByClassName('joyride-backdrop backdrop-left')[0];
+
+            expect(window.getComputedStyle(backdropTop).height).toBe('100px');
+            expect(window.getComputedStyle(backdropLeft).width).toBe('100px');
+        });
     });
 
     describe('redraw() and redrawTarget()', () => {
