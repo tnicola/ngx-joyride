@@ -15,7 +15,6 @@
                         "tsConfig": "projects/ngx-joyride/tsconfig.lib.json",
                         "project": "projects/ngx-joyride/ng-package.json"
                     },
-                    "showCircularDependencies": false,
                     "configurations": {
                         "production": {
                             "tsConfig": "projects/ngx-joyride/tsconfig.lib.prod.json"
@@ -25,7 +24,7 @@
                 "test": {
                     "builder": "@angular-devkit/build-angular:karma",
                     "options": {
-                        "main": "projects/ngx-joyride/src/test.ts",
+                        "polyfills": ["zone.js", "zone.js/testing"],
                         "tsConfig": "projects/ngx-joyride/tsconfig.spec.json",
                         "karmaConfig": "projects/ngx-joyride/karma.conf.js"
                     }
@@ -94,25 +93,24 @@
                 "serve": {
                     "builder": "@angular-devkit/build-angular:dev-server",
                     "options": {
-                        "browserTarget": "demo:build"
+                        "buildTarget": "demo:build"
                     },
                     "configurations": {
                         "production": {
-                            "browserTarget": "demo:build:production"
+                            "buildTarget": "demo:build:production"
                         }
                     }
                 },
                 "extract-i18n": {
                     "builder": "@angular-devkit/build-angular:extract-i18n",
                     "options": {
-                        "browserTarget": "demo:build"
+                        "buildTarget": "demo:build"
                     }
                 },
                 "test": {
                     "builder": "@angular-devkit/build-angular:karma",
                     "options": {
-                        "main": "projects/demo/src/test.ts",
-                        "polyfills": "projects/demo/src/polyfills.ts",
+                        "polyfills": ["zone.js", "zone.js/testing"],
                         "tsConfig": "projects/demo/tsconfig.spec.json",
                         "karmaConfig": "projects/demo/karma.conf.js",
                         "assets": [
@@ -186,11 +184,11 @@
                 "serve": {
                     "builder": "@angular-devkit/build-angular:dev-server",
                     "options": {
-                        "browserTarget": "showcase:build"
+                        "buildTarget": "showcase:build"
                     },
                     "configurations": {
                         "production": {
-                            "browserTarget": "showcase:build:production"
+                            "buildTarget": "showcase:build:production"
                         }
                     }
                 }

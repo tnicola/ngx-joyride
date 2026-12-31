@@ -21,7 +21,8 @@ describe('ButtonComponent', () => {
 
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({
-            declarations: [HostComponent, JoyrideButtonComponent]
+            declarations: [HostComponent],
+            imports: [JoyrideButtonComponent]
         }).compileComponents();
     }));
 

@@ -31,9 +31,9 @@ describe('JoyrideStepsContainerService', () => {
     });
 
     beforeEach(() => {
-        joyrideOptionsService = TestBed.get(JoyrideOptionsService);
-        logger = TestBed.get(LoggerService);
-        joyrideStepsContainerService = TestBed.get(
+        joyrideOptionsService = TestBed.inject(JoyrideOptionsService) as unknown as JoyrideOptionsServiceFake;
+        logger = TestBed.inject(LoggerService) as unknown as LoggerFake;
+        joyrideStepsContainerService = TestBed.inject(
             JoyrideStepsContainerService
         );
     });
@@ -58,8 +58,6 @@ describe('JoyrideStepsContainerService', () => {
         joyrideStepsContainerService.addStep(STEP3);
         joyrideStepsContainerService.init();
     }
-
-    describe('init', () => {});
 
     describe('getStepsCount', () => {
         it('should return the number of steps passed by optionService', () => {

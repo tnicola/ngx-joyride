@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { JoyrideStep } from '../models/joyride-step.class';
 import { JoyrideBackdropService } from './joyride-backdrop.service';
 import { EventListenerService } from './event-listener.service';
@@ -43,7 +43,7 @@ export class JoyrideStepService implements IJoyrideStepService {
         private readonly DOMService: DomRefService,
         private readonly stepDrawerService: StepDrawerService,
         private readonly optionsService: JoyrideOptionsService,
-        private readonly router: Router,
+        @Optional() private readonly router: Router | null,
         private readonly logger: LoggerService
     ) {
         this.initViewportPositions();
@@ -117,6 +117,10 @@ export class JoyrideStepService implements IJoyrideStepService {
     private async navigateToStepPage(action: StepActionType) {
         let stepRoute = this.stepsContainerService.getStepRoute(action);
         if (stepRoute) {
+            if (!this.router) {
+                this.logger.warn(`Cannot navigate to route "${stepRoute}" because Router is not provided.`);
+                return;
+            }
             return await this.router.navigate([stepRoute]);
         }
     }

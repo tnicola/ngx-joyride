@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { JoyrideDirective } from 'ngx-joyride';
 
 interface ReleaseEntry {
   version: string;
@@ -11,6 +13,8 @@ interface ReleaseEntry {
 
 @Component({
   selector: 'showcase-analytics',
+  standalone: true,
+  imports: [CommonModule, JoyrideDirective],
   template: `
     <div class="view-head">
       <div class="view-head__title">
@@ -20,8 +24,8 @@ interface ReleaseEntry {
 
     <section
       joyrideStep="velocityChart"
-      title="Navigate across routes"
-      text="Using stepName@route automatically navigates Angular Router views before measuring the target element."
+      joyrideTitle="Navigate across routes"
+      joyrideText="Using stepName@route automatically navigates Angular Router views before measuring the target element."
     >
       <div class="pane-head">
         <div class="pane-head__title">

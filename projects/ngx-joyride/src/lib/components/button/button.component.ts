@@ -1,7 +1,10 @@
 import { Component, Input, EventEmitter, Output } from "@angular/core";
+import { NgStyle } from "@angular/common";
 
 @Component({
     selector: 'joyride-button',
+    standalone: true,
+    imports: [NgStyle],
     templateUrl: './button.component.html',
     styleUrls: ['./button.component.scss']
 })

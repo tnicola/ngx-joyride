@@ -32,9 +32,9 @@ describe('JoyrideService', () => {
     });
 
     beforeEach(() => {
-        joyrideService = TestBed.get(JoyrideService);
-        joyrideStepService = TestBed.get(JoyrideStepService);
-        optionsService = TestBed.get(JoyrideOptionsService);
+        joyrideService = TestBed.inject(JoyrideService);
+        joyrideStepService = TestBed.inject(JoyrideStepService) as unknown as JoyrideStepFakeService;
+        optionsService = TestBed.inject(JoyrideOptionsService) as unknown as JoyrideOptionsServiceFake;
 
         tourSubject = new Subject<JoyrideStepInfo>();
         joyrideStepService.startTour.and.returnValue(

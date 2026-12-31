@@ -89,7 +89,7 @@ describe('JoyrideStepService', () => {
     });
 
     beforeEach(() => {
-        domRefService = TestBed.get(DomRefService);
+        domRefService = TestBed.inject(DomRefService) as unknown as DomRefServiceFake;
         FAKE_WINDOW = {
             innerHeight: 200,
             scrollTo: jasmine.createSpy('scrollTo')
@@ -98,15 +98,15 @@ describe('JoyrideStepService', () => {
         domRefService.getNativeWindow.and.returnValue(FAKE_WINDOW);
         domRefService.getNativeDocument.and.returnValue(FAKE_DOCUMENT);
 
-        joyrideStepService = TestBed.get(JoyrideStepService);
-        eventListenerService = TestBed.get(EventListenerService);
-        backdropService = TestBed.get(JoyrideBackdropService);
-        documentService = TestBed.get(DocumentService);
-        stepsContainerService = TestBed.get(JoyrideStepsContainerService);
-        stepDrawerService = TestBed.get(StepDrawerService);
-        logger = TestBed.get(LoggerService);
-        router = TestBed.get(Router);
-        optionsService = TestBed.get(JoyrideOptionsService);
+        joyrideStepService = TestBed.inject(JoyrideStepService);
+        eventListenerService = TestBed.inject(EventListenerService) as unknown as EventListenerServiceFake;
+        backdropService = TestBed.inject(JoyrideBackdropService) as unknown as JoyrideBackdropServiceFake;
+        documentService = TestBed.inject(DocumentService) as unknown as DocumentServiceFake;
+        stepsContainerService = TestBed.inject(JoyrideStepsContainerService) as unknown as JoyrideStepsContainerServiceFake;
+        stepDrawerService = TestBed.inject(StepDrawerService) as unknown as StepDrawerServiceFake;
+        logger = TestBed.inject(LoggerService) as unknown as LoggerFake;
+        router = TestBed.inject(Router) as unknown as RouterFake;
+        optionsService = TestBed.inject(JoyrideOptionsService) as unknown as JoyrideOptionsServiceFake;
 
         STEP0 = createNewStep('nav');
         STEP1 = createNewStep('credits');
@@ -165,7 +165,7 @@ describe('JoyrideStepService', () => {
         it('should call backdropService.redrawTarget', fakeAsync(() => {
             joyrideStepService.startTour();
             tick(DEFAULT_TIMEOUT_BETWEEN_STEPS); //wait for the first step
-            eventListenerService.resizeEvent.next();
+            eventListenerService.resizeEvent.next(undefined);
 
             expect(backdropService.redrawTarget).toHaveBeenCalled();
         }));
@@ -350,12 +350,6 @@ describe('JoyrideStepService', () => {
             joyrideStepService.startTour();
             tick(DEFAULT_TIMEOUT_BETWEEN_STEPS);
         }));
-        describe('on the first step', () => {
-            beforeEach(() => {
-                backdropService.draw.calls.reset();
-                joyrideStepService.prev();
-            });
-        });
         describe('after at least one next() call', () => {
             beforeEach(fakeAsync(() => {
                 joyrideStepService.next();

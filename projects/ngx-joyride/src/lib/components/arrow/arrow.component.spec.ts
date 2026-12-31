@@ -20,7 +20,8 @@ describe("ArrowComponent", () => {
 
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({
-            declarations: [HostComponent, JoyrideArrowComponent]
+            declarations: [HostComponent],
+            imports: [JoyrideArrowComponent]
         }).compileComponents();
     }));
 

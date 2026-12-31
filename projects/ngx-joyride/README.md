@@ -5,7 +5,7 @@
 
 # Angular Joyride (`ngx-joyride`)
 
-Pure Angular guided product tours (Angular 8+, zero Bootstrap/jQuery dependencies). Easily guide users through single- or multi-route apps using a single directive and service.
+Pure Angular guided product tours (Angular 18+, standalone & NgModule support, zero Bootstrap/jQuery dependencies). Easily guide users through single- or multi-route apps using a single directive and service.
 
 <p align="center">
   <a href="https://tnicola.github.io/ngx-joyride/">
@@ -34,11 +34,30 @@ yarn add ngx-joyride
 ### 1. Mark your HTML elements with the `joyrideStep` directive
 
 ```html
-<h1 joyrideStep="firstStep" title="Page Title" text="Main title!">Text</h1>
-<div joyrideStep="secondStep" title="Section Title" text="Section details!">Div content</div>
+<h1 joyrideStep="firstStep" joyrideTitle="Page Title" joyrideText="Main title!">Text</h1>
+<div joyrideStep="secondStep" joyrideTitle="Section Title" joyrideText="Section details!">Div content</div>
 ```
 
-### 2. Import `JoyrideModule` in your `AppModule`
+> **Tip:** Prefer `joyrideTitle` / `joyrideText` over `title` / `text` to avoid triggering the browser's native HTML `title` tooltip on hover. Both pairs remain supported.
+
+### 2. Provide Joyride (Standalone or NgModule)
+
+**Standalone (recommended, Angular 18+):**
+
+```typescript
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { provideJoyride } from 'ngx-joyride';
+import { AppComponent } from './app/app.component';
+
+bootstrapApplication(AppComponent, {
+    providers: [provideRouter([]), provideJoyride()],
+});
+```
+
+Then import `JoyrideDirective` directly in any standalone component that uses `joyrideStep`.
+
+**NgModule (backwards-compatible):**
 
 ```typescript
 import { NgModule } from '@angular/core';
@@ -58,10 +77,12 @@ export class AppModule {}
 
 ```typescript
 import { Component } from '@angular/core';
-import { JoyrideService } from 'ngx-joyride';
+import { JoyrideDirective, JoyrideService } from 'ngx-joyride';
 
 @Component({
     selector: 'app-component',
+    standalone: true,
+    imports: [JoyrideDirective],
     templateUrl: './app.component.html',
 })
 export class AppComponent {
@@ -83,8 +104,10 @@ export class AppComponent {
 | --- | --- | --- | --- |
 | `joyrideStep` | Yes | Unique step name. | `string` |
 | `stepPosition` | No | Position where the step popover is drawn. | `'top'`, `'right'`, `'bottom'`, `'left'`, `'center'` |
-| `title` | No | Step title. | `string` |
-| `text` | No | Step body text. | `string` |
+| `joyrideTitle` | No | Step title (recommended over `title` to avoid native HTML tooltip on hover). | `string \| Observable<string>` |
+| `joyrideText` | No | Step body text (alias for `text`). | `string \| Observable<string>` |
+| `title` | No | Step title (kept for backwards compatibility; triggers native HTML tooltip on hover). | `string \| Observable<string>` |
+| `text` | No | Step body text. | `string \| Observable<string>` |
 | `stepContent` | No | Angular template with custom content. | `TemplateRef<any>` |
 | `stepContentParams` | No | Data object passed to the custom template context. | `Object` |
 | `prevTemplate` | No | Angular template for a custom Prev button. | `TemplateRef<any>` |

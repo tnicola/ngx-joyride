@@ -1,10 +1,11 @@
 import {
     Injectable,
     ComponentRef,
-    ComponentFactoryResolver,
+    EnvironmentInjector,
     ApplicationRef,
     Injector,
-    EmbeddedViewRef
+    EmbeddedViewRef,
+    createComponent
 } from '@angular/core';
 import { JoyrideStepComponent } from '../components';
 import { JoyrideStep } from '../models';
@@ -14,16 +15,20 @@ export class StepDrawerService {
     private refMap: { [key: string]: ComponentRef<JoyrideStepComponent> } = {};
 
     constructor(
-        private readonly componentFactoryResolver: ComponentFactoryResolver,
+        private readonly environmentInjector: EnvironmentInjector,
         private appRef: ApplicationRef,
         private injector: Injector
     ) {}
 
     draw(step: JoyrideStep) {
         // 1. Create a component reference from the component
-        const ref: ComponentRef<JoyrideStepComponent> = this.componentFactoryResolver
-            .resolveComponentFactory(JoyrideStepComponent)
-            .create(this.injector);
+        const ref: ComponentRef<JoyrideStepComponent> = createComponent(
+            JoyrideStepComponent,
+            {
+                environmentInjector: this.environmentInjector,
+                elementInjector: this.injector
+            }
+        );
 
         // 2. Attach component to the appRef so that it's inside the ng component tree
         this.appRef.attachView(ref.hostView);
