@@ -31,6 +31,8 @@ export class JoyrideStepService implements IJoyrideStepService {
     private currentStep: JoyrideStep;
     private winTopPosition: number = 0;
     private winBottomPosition: number = 0;
+    private tourClosed: boolean = false;
+    private showStepTimeout: any = null;
     private stepsObserver: ReplaySubject<JoyrideStepInfo> = new ReplaySubject<JoyrideStepInfo>();
 
     constructor(
@@ -75,6 +77,7 @@ export class JoyrideStepService implements IJoyrideStepService {
     }
 
     startTour(): Observable<JoyrideStepInfo> {
+        this.tourClosed = false;
         this.stepsObserver = new ReplaySubject<JoyrideStepInfo>();
         this.stepsContainerService.init();
         this.documentService.setDocumentHeight();
@@ -86,8 +89,14 @@ export class JoyrideStepService implements IJoyrideStepService {
     }
 
     close() {
+        this.tourClosed = true;
+        if (this.showStepTimeout != null) {
+            clearTimeout(this.showStepTimeout);
+            this.showStepTimeout = null;
+        }
         this.removeCurrentStep();
         this.notifyTourIsFinished();
+        this.currentStep = null;
         this.DOMService.getNativeWindow().scrollTo(0, 0);
         this.eventListener.stopListeningResizeEvents();
         this.backDropService.remove();
@@ -121,10 +130,21 @@ export class JoyrideStepService implements IJoyrideStepService {
     }
 
     private async tryShowStep(actionType: StepActionType) {
+        if (this.showStepTimeout != null) {
+            clearTimeout(this.showStepTimeout);
+            this.showStepTimeout = null;
+        }
         await this.navigateToStepPage(actionType);
+        if (this.tourClosed) {
+            return;
+        }
         const timeout = this.optionsService.getWaitingTime();
         if (timeout > 100) this.backDropService.remove();
-        setTimeout(() => {
+        this.showStepTimeout = setTimeout(() => {
+            this.showStepTimeout = null;
+            if (this.tourClosed) {
+                return;
+            }
             try {
                 this.showStep(actionType);
             } catch (error) {

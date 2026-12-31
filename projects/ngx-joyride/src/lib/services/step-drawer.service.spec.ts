@@ -105,5 +105,19 @@ describe("StepDrawerService", () => {
 
             expect(appRef.detachView).toHaveBeenCalledTimes(1);
         });
+
+        it('should NOT throw when removing a step that was never drawn or was already removed (#686)', () => {
+            const undrawnStep = new JoyrideStep();
+            undrawnStep.name = 'neverDrawn';
+
+            expect(() => stepDrawerService.remove(undrawnStep)).not.toThrow();
+
+            appRef.detachView.calls.reset();
+            STEP.name = 'drawnOnce';
+            stepDrawerService.draw(STEP);
+            stepDrawerService.remove(STEP);
+            expect(() => stepDrawerService.remove(STEP)).not.toThrow();
+            expect(appRef.detachView).toHaveBeenCalledTimes(1);
+        });
     });
 });

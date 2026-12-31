@@ -57,6 +57,13 @@ export class JoyrideStepsContainerService {
             this.tempSteps[stepIndexToReplace] = stepToAdd;
         }
     }
+
+    removeStep(stepToRemove: JoyrideStep) {
+        const index = this.tempSteps.indexOf(stepToRemove);
+        if (index >= 0) {
+            this.tempSteps.splice(index, 1);
+        }
+    }
     get(action: StepActionType): JoyrideStep {
         if (action === StepActionType.NEXT) this.currentStepIndex++;
         else this.currentStepIndex--;

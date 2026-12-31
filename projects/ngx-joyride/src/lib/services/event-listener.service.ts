@@ -36,10 +36,16 @@ export class EventListenerService {
     }
 
     stopListeningScrollEvents() {
-        this.scrollUnlisten();
+        if (this.scrollUnlisten) {
+            this.scrollUnlisten();
+            this.scrollUnlisten = null;
+        }
     }
 
     stopListeningResizeEvents() {
-        this.resizeUnlisten();
+        if (this.resizeUnlisten) {
+            this.resizeUnlisten();
+            this.resizeUnlisten = null;
+        }
     }
 }

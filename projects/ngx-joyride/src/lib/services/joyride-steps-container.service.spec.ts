@@ -298,6 +298,38 @@ describe('JoyrideStepsContainerService', () => {
         });
     });
 
+    describe('removeStep (#696)', () => {
+        it('should remove a step reference so get(NEXT) returns undefined', () => {
+            const stepA = new JoyrideStep();
+            stepA.name = 'dynamicStep';
+            joyrideOptionsService.getStepsOrder.and.returnValue(['dynamicStep']);
+            joyrideStepsContainerService.addStep(stepA);
+            (joyrideStepsContainerService as any).removeStep(stepA);
+            joyrideStepsContainerService.init();
+
+            expect(
+                joyrideStepsContainerService.get(StepActionType.NEXT)
+            ).toBeUndefined();
+        });
+
+        it('should NOT remove a newer step with the same name when removing an older reference', () => {
+            const oldStepA = new JoyrideStep();
+            oldStepA.name = 'dynamicStep';
+            const newStepA = new JoyrideStep();
+            newStepA.name = 'dynamicStep';
+
+            joyrideOptionsService.getStepsOrder.and.returnValue(['dynamicStep']);
+            joyrideStepsContainerService.addStep(oldStepA);
+            joyrideStepsContainerService.addStep(newStepA);
+            (joyrideStepsContainerService as any).removeStep(oldStepA);
+            joyrideStepsContainerService.init();
+
+            expect(
+                joyrideStepsContainerService.get(StepActionType.NEXT)
+            ).toBe(newStepA);
+        });
+    });
+
     describe('getStepNumber', () => {
         it('should return the stepPosition + 1', () => {
             setSteps(['firstStep', 'second', 'third', 'fourth']);
