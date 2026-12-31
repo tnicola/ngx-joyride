@@ -107,6 +107,17 @@ describe('JoyrideBackdropService', () => {
             expect(window.getComputedStyle(backdropTop).height).toBe('100px');
             expect(window.getComputedStyle(backdropLeft).width).toBe('100px');
         });
+
+        it('should use flex-grow: 1 instead of height: 100% on backdrop-bottom (#392)', () => {
+            backdropService.draw(STEP);
+
+            const backdropBottom = document.getElementsByClassName(
+                'joyride-backdrop backdrop-bottom'
+            )[0] as HTMLElement;
+
+            expect(backdropBottom.style.flexGrow).toBe('1');
+            expect(backdropBottom.style.height).toBe('');
+        });
     });
 
     describe('redraw() and redrawTarget()', () => {

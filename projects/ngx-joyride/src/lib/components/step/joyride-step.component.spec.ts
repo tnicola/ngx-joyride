@@ -907,4 +907,62 @@ describe('JoyrideStepComponent', () => {
             expect(closeSpy).toHaveBeenCalledTimes(1);
         });
     });
+
+    describe('accessibility and footer layout (#817, #580)', () => {
+        beforeEach(() => {
+            const elemRef = new FakeElementRef(10, 15);
+            const step = new JoyrideStep();
+            step.name = 'a11yStep';
+            step.position = 'bottom';
+            step.targetViewContainer = new FakeViewContainerRef(elemRef);
+            step.title.next('Accessible title');
+            step.text.next('Step body copy');
+            component.step = step;
+            optionsService.getCustomTexts.and.returnValue({});
+            optionsService.getThemeColor.and.returnValue('#3b5560');
+            stepsContainerService.getStepNumber.and.returnValue(1);
+            stepsContainerService.getStepsCount.and.returnValue(2);
+            documentService.getElementAbsoluteTop.and.returnValue(100);
+            documentService.getElementAbsoluteLeft.and.returnValue(100);
+            documentService.getDocumentHeight.and.returnValue(800);
+        });
+
+        it('should set role="dialog", tabindex="-1" on title, and focus the title when opened (#817)', () => {
+            const containerEl: HTMLElement = fixture.nativeElement.querySelector(
+                '.joyride-step__container'
+            );
+            const titleEl: HTMLElement = fixture.nativeElement.querySelector(
+                '.joyride-step__title'
+            );
+            const focusSpy = spyOn(titleEl, 'focus').and.callThrough();
+
+            fixture.detectChanges(false);
+
+            expect(containerEl.getAttribute('role')).toBe('dialog');
+            expect(titleEl.getAttribute('tabindex')).toBe('-1');
+            expect(focusSpy).toHaveBeenCalledTimes(1);
+        });
+
+        it('should keep buttons container right-aligned when showCounter is false (#580)', () => {
+            optionsService.isCounterVisible.and.returnValue(false);
+            const containerEl: HTMLElement = fixture.nativeElement.querySelector(
+                '.joyride-step__container'
+            );
+            containerEl.style.width = '280px';
+
+            fixture.detectChanges(false);
+
+            const footerEl: HTMLElement = fixture.nativeElement.querySelector(
+                '.joyride-step__footer'
+            );
+            const buttonsEl: HTMLElement = fixture.nativeElement.querySelector(
+                '.joyride-step__buttons-container'
+            );
+            const footerRect = footerEl.getBoundingClientRect();
+            const buttonsRect = buttonsEl.getBoundingClientRect();
+
+            expect(Math.abs(footerRect.right - buttonsRect.right)).toBeLessThanOrEqual(2);
+            expect(buttonsRect.left).toBeGreaterThan(footerRect.left + 20);
+        });
+    });
 });
