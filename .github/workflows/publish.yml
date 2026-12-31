@@ -1,0 +1,110 @@
+name: publish
+
+on:
+  push:
+    branches: [ master ]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: [release-please]
+    if: ${{ always() && (github.event_name == 'workflow_dispatch' || github.event_name == 'release' || needs.release-please.outputs.release_created == 'true') }}
+    runs-on: ubuntu-latest
+    environment: AutoPublish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '16'
+          package-manager-cache: false
+
+      - name: Verify release target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF: ${{ github.ref }}
+          RELEASE_TAG: ${{ needs.release-please.outputs.tag_name || github.event.release.tag_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "Error: Manual publish is only allowed from master (got $GITHUB_REF)"
+            exit 1
+          fi
+          if [ -n "$RELEASE_TAG" ]; then
+            PKG_VERSION=$(node -p "require('./projects/ngx-joyride/package.json').version")
+            TAG_VERSION="${RELEASE_TAG#v}"
+            if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+              echo "Error: Release tag ($RELEASE_TAG) does not match projects/ngx-joyride/package.json version ($PKG_VERSION)"
+              exit 1
+            fi
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run library unit tests
+        run: npm run test:unit:ci
+
+      - name: Build library (Ivy partial mode)
+        run: npx ng build ngx-joyride --configuration production
+
+      - name: Setup Node.js 24 for npm Trusted Publishing
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Ensure npm CLI supports Staged Trusted Publishing (>= 11.15.0)
+        run: |
+          check_npm() {
+            node -e '
+              const [maj, min] = require("child_process")
+                .execSync("npm --version", { encoding: "utf8" })
+                .trim()
+                .split(".")
+                .map(Number);
+              process.exit(maj > 11 || (maj === 11 && min >= 15) ? 0 : 1);
+            '
+          }
+          npm --version
+          if ! check_npm; then
+            npm install -g npm@latest
+            npm --version
+            check_npm
+          fi
+
+      - name: Preview package tarball
+        working-directory: dist/ngx-joyride
+        run: npm pack --dry-run
+
+      - name: Stage release on npm
+        working-directory: dist/ngx-joyride
+        run: npm stage publish --provenance --access public
