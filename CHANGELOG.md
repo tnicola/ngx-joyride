@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/tnicola/ngx-joyride/compare/v2.5.1...v3.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* Requires Angular >= 18.0.0 (supports Angular 18, 19, 20, and 21+ via Ivy partial compilation).
+
+### Features
+
+* upgrade to Angular 18 with standalone components and provideJoyride() ([#856](https://github.com/tnicola/ngx-joyride/issues/856)) ([71be737](https://github.com/tnicola/ngx-joyride/commit/71be7370ebba5f7cdc161dab7f353a7a43d82983))
+
 ## [2.5.1](https://github.com/tnicola/ngx-joyride/compare/2.5.0...v2.5.1) (2026-12-31)
 
 
