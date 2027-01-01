@@ -9,7 +9,7 @@
     "build:showcase": "ng build ngx-joyride --configuration production && ng build showcase --configuration production --base-href https://tnicola.github.io/ngx-joyride/",
     "test": "ng test",
     "test:unit": "ng test ngx-joyride --browsers=ChromeHeadless --watch=false",
-    "test:unit:ci": "CHROME_BIN=/usr/bin/google-chrome ng test ngx-joyride --browsers=ChromeHeadless --watch=false --code-coverage=true",
+    "test:unit:ci": "CHROME_BIN=/usr/bin/google-chrome ng test ngx-joyride --browsers=ChromeHeadlessCI --watch=false --code-coverage=true",
     "test:cypress": "node_modules/.bin/run-p -r \"start\" \"cy:run\" ",
     "cy:run": "./node_modules/.bin/wait-on http-get://localhost:4500/ && cypress run",
     "lint": "ng lint"
