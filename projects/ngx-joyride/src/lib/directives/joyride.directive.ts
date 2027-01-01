@@ -8,6 +8,7 @@ import {
     Output,
     EventEmitter,
     Inject,
+    Optional,
     PLATFORM_ID,
     OnChanges,
     SimpleChanges,
@@ -25,7 +26,8 @@ import { Observable, Subscription } from 'rxjs';
 export const NO_POSITION = 'NO_POSITION';
 
 @Directive({
-    selector: 'joyrideStep, [joyrideStep]'
+    selector: 'joyrideStep, [joyrideStep]',
+    standalone: true
 })
 export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
     @Input('joyrideStep')
@@ -38,7 +40,13 @@ export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
     title?: string | Observable<string>;
 
     @Input()
+    joyrideTitle?: string | Observable<string>;
+
+    @Input()
     text?: string | Observable<string>;
+
+    @Input()
+    joyrideText?: string | Observable<string>;
 
     @Input()
     stepPosition?: string = NO_POSITION;
@@ -73,13 +81,15 @@ export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
     private windowRef: Window;
     private step: JoyrideStep;
     private subscriptions: Subscription[] = [];
+    private titleSubscription?: Subscription;
+    private textSubscription?: Subscription;
     private viewInitialized = false;
 
     constructor(
         private readonly joyrideStepsContainer: JoyrideStepsContainerService,
         private viewContainerRef: ViewContainerRef,
         private readonly domService: DomRefService,
-        private readonly router: Router,
+        @Optional() private readonly router: Router | null,
         private readonly templateService: TemplatesService,
         @Inject(PLATFORM_ID) private platformId: Object
     ) {
@@ -103,7 +113,8 @@ export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
         this.step.tourDone = this.done;
         if (!this.name) throw new JoyrideError("All the steps should have the 'joyrideStep' property set with a custom name.");
         this.step.name = this.name;
-        this.step.route = this.router.url.substr(0, 1) === '/' ? this.router.url.substr(1) : this.router.url;
+        const url = this.router?.url || '';
+        this.step.route = url.substr(0, 1) === '/' ? url.substr(1) : url;
         this.step.transformCssStyle = this.windowRef.getComputedStyle(this.viewContainerRef.element.nativeElement).transform;
         this.step.isElementOrAncestorFixed =
             this.isElementFixed(this.viewContainerRef.element) ||
@@ -114,7 +125,7 @@ export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        if (changes['title'] || changes['text']) {
+        if (changes['title'] || changes['joyrideTitle'] || changes['text'] || changes['joyrideText']) {
             this.setAsyncFields(this.step);
         }
         if (changes['stepContent']) {
@@ -140,23 +151,31 @@ export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     private setAsyncFields(step: JoyrideStep) {
-        if (this.title instanceof Observable) {
-            this.subscriptions.push(
-                this.title.subscribe(title => {
-                    step.title.next(title);
-                })
-            );
-        } else {
-            step.title.next(this.title);
+        if (this.titleSubscription) {
+            this.titleSubscription.unsubscribe();
+            this.titleSubscription = undefined;
         }
-        if (this.text instanceof Observable) {
-            this.subscriptions.push(
-                this.text.subscribe(text => {
-                    step.text.next(text);
-                })
-            );
+        if (this.textSubscription) {
+            this.textSubscription.unsubscribe();
+            this.textSubscription = undefined;
+        }
+
+        const effectiveTitle = this.joyrideTitle !== undefined ? this.joyrideTitle : this.title;
+        if (effectiveTitle instanceof Observable) {
+            this.titleSubscription = effectiveTitle.subscribe(title => {
+                step.title.next(title);
+            });
         } else {
-            step.text.next(this.text);
+            step.title.next(effectiveTitle);
+        }
+
+        const effectiveText = this.joyrideText !== undefined ? this.joyrideText : this.text;
+        if (effectiveText instanceof Observable) {
+            this.textSubscription = effectiveText.subscribe(text => {
+                step.text.next(text);
+            });
+        } else {
+            step.text.next(effectiveText);
         }
     }
 
@@ -173,6 +192,12 @@ export class JoyrideDirective implements AfterViewInit, OnChanges, OnDestroy {
     ngOnDestroy(): void {
         if (this.viewInitialized) {
             this.joyrideStepsContainer.removeStep(this.step);
+        }
+        if (this.titleSubscription) {
+            this.titleSubscription.unsubscribe();
+        }
+        if (this.textSubscription) {
+            this.textSubscription.unsubscribe();
         }
         this.subscriptions.forEach(sub => {
             sub.unsubscribe();

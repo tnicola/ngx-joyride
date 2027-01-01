@@ -1,4 +1,5 @@
 export * from './joyride.module';
+export * from './joyride.providers';
 export * from './services/joyride.service';
 export * from './directives/joyride.directive';
 export * from './services/joyride-step.service';

@@ -88,8 +88,8 @@ describe('JoyrideStepComponent', () => {
 
     beforeEach(waitForAsync(() => {
         TestBed.configureTestingModule({
-            declarations: [
-                HostComponent,
+            declarations: [HostComponent],
+            imports: [
                 JoyrideStepComponent,
                 JoyrideArrowComponent,
                 JoyrideButtonComponent,
@@ -126,11 +126,11 @@ describe('JoyrideStepComponent', () => {
             By.directive(JoyrideStepComponent)
         ).componentInstance;
         childComponent.joyrideStepService = joyrideStepService;
-        stepsContainerService = TestBed.get(JoyrideStepsContainerService);
-        optionsService = TestBed.get(JoyrideOptionsService);
-        documentService = TestBed.get(DocumentService);
-        templatesService = TestBed.get(TemplatesService);
-        logger = TestBed.get(LoggerService);
+        stepsContainerService = TestBed.inject(JoyrideStepsContainerService) as unknown as JoyrideStepsContainerServiceFake;
+        optionsService = TestBed.inject(JoyrideOptionsService) as unknown as JoyrideOptionsServiceFake;
+        documentService = TestBed.inject(DocumentService) as unknown as DocumentServiceFake;
+        templatesService = TestBed.inject(TemplatesService) as unknown as TemplatesFakeService;
+        logger = TestBed.inject(LoggerService) as unknown as LoggerFake;
 
         fixture = TestBed.createComponent(JoyrideStepComponent);
         component = fixture.componentInstance;
@@ -906,6 +906,26 @@ describe('JoyrideStepComponent', () => {
 
             expect(closeSpy).toHaveBeenCalledTimes(1);
         });
+
+        it('should handle modern event.key values (ArrowRight, ArrowLeft, Escape)', () => {
+            const isLastSpy = spyOn(component, 'isLastStep').and.returnValue(false);
+            const nextSpy = spyOn(component, 'next');
+            const prevSpy = spyOn(component, 'prev');
+            const closeSpy = spyOn(component, 'close');
+
+            component.keyEvent({ key: 'ArrowRight' } as KeyboardEvent);
+            expect(nextSpy).toHaveBeenCalledTimes(1);
+
+            isLastSpy.and.returnValue(true);
+            component.keyEvent({ key: 'ArrowRight' } as KeyboardEvent);
+            expect(closeSpy).toHaveBeenCalledTimes(1);
+
+            component.keyEvent({ key: 'ArrowLeft' } as KeyboardEvent);
+            expect(prevSpy).toHaveBeenCalledTimes(1);
+
+            component.keyEvent({ key: 'Escape' } as KeyboardEvent);
+            expect(closeSpy).toHaveBeenCalledTimes(2);
+        });
     });
 
     describe('accessibility and footer layout (#817, #580)', () => {
@@ -939,8 +959,32 @@ describe('JoyrideStepComponent', () => {
             fixture.detectChanges(false);
 
             expect(containerEl.getAttribute('role')).toBe('dialog');
+            expect(containerEl.getAttribute('aria-modal')).toBe('true');
+            expect(titleEl.getAttribute('id')).toBe('joyride-step-title-a11yStep');
+            expect(containerEl.getAttribute('aria-labelledby')).toBe('joyride-step-title-a11yStep');
             expect(titleEl.getAttribute('tabindex')).toBe('-1');
             expect(focusSpy).toHaveBeenCalledTimes(1);
+        });
+
+        it('should make close button keyboard-accessible with ARIA attributes', () => {
+            const closeSpy = spyOn(component, 'close');
+            fixture.detectChanges(false);
+
+            const closeDebugEl = fixture.debugElement.query(By.css('.joyride-step__close'));
+            const closeEl: HTMLElement = closeDebugEl.nativeElement;
+
+            expect(closeEl.getAttribute('role')).toBe('button');
+            expect(closeEl.getAttribute('tabindex')).toBe('0');
+            expect(closeEl.getAttribute('aria-label')).toBe('Close');
+
+            closeDebugEl.triggerEventHandler('keydown.enter', new KeyboardEvent('keydown', { key: 'Enter' }));
+            expect(closeSpy).toHaveBeenCalledTimes(1);
+
+            const spaceEvent = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+            const preventSpy = spyOn(spaceEvent, 'preventDefault');
+            closeDebugEl.triggerEventHandler('keydown.space', spaceEvent);
+            expect(preventSpy).toHaveBeenCalledTimes(1);
+            expect(closeSpy).toHaveBeenCalledTimes(2);
         });
 
         it('should keep buttons container right-aligned when showCounter is false (#580)', () => {

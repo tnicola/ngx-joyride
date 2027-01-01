@@ -1,7 +1,12 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { JoyrideDirective } from 'ngx-joyride';
 
 @Component({
   selector: 'showcase-settings',
+  standalone: true,
+  imports: [CommonModule, FormsModule, JoyrideDirective],
   template: `
     <div class="view-head">
       <div class="view-head__title">
@@ -70,8 +75,8 @@ import { Component } from '@angular/core';
         <span
           class="step-anchor"
           joyrideStep="settingsSave"
-          title="Guide form workflows"
-          text="Walk through workspace configuration across tabs and point users to the save action when ready."
+          joyrideTitle="Guide form workflows"
+          joyrideText="Walk through workspace configuration across tabs and point users to the save action when ready."
         >
           <button type="submit" class="btn btn--secondary btn--sm">Save settings</button>
         </span>

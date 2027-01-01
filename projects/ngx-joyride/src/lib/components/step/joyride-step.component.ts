@@ -12,6 +12,7 @@ import {
     TemplateRef,
     HostListener
 } from '@angular/core';
+import { AsyncPipe, NgIf, NgTemplateOutlet } from '@angular/common';
 import { JoyrideStep } from '../../models/joyride-step.class';
 import {
     JoyrideStepService,
@@ -26,6 +27,9 @@ import { DocumentService } from '../../services/document.service';
 import { JoyrideOptionsService } from '../../services/joyride-options.service';
 import { LoggerService } from '../../services/logger.service';
 import { TemplatesService } from '../../services/templates.service';
+import { JoyrideArrowComponent } from '../arrow/arrow.component';
+import { JoyrideButtonComponent } from '../button/button.component';
+import { JoyrideCloseButtonComponent } from '../close-button/close-button.component';
 
 const STEP_MIN_WIDTH = 200;
 const STEP_MAX_WIDTH = 400;
@@ -44,6 +48,15 @@ export enum KEY_CODE {
 
 @Component({
     selector: 'joyride-step',
+    standalone: true,
+    imports: [
+        NgIf,
+        AsyncPipe,
+        NgTemplateOutlet,
+        JoyrideArrowComponent,
+        JoyrideButtonComponent,
+        JoyrideCloseButtonComponent
+    ],
     templateUrl: './joyride-step.component.html',
     styleUrls: ['./joyride-step.component.scss'],
     encapsulation: ViewEncapsulation.None
@@ -122,8 +135,8 @@ export class JoyrideStepComponent implements OnInit, OnDestroy, AfterViewInit {
         this.isPrevButtonVisible = this.optionsService.isPrevButtonVisible();
         this.themeColor = this.optionsService.getThemeColor();
 
-        if (this.text) this.text.subscribe(val => this.checkRedraw(val));
-        if (this.title) this.title.subscribe(val => this.checkRedraw(val));
+        if (this.text) this.subscriptions.push(this.text.subscribe(val => this.checkRedraw(val)));
+        if (this.title) this.subscriptions.push(this.title.subscribe(val => this.checkRedraw(val)));
     }
 
     ngAfterViewInit() {
@@ -260,18 +273,18 @@ export class JoyrideStepComponent implements OnInit, OnDestroy, AfterViewInit {
 
     @HostListener('window:keyup', ['$event'])
     keyEvent(event: KeyboardEvent) {
-        if (event.keyCode === KEY_CODE.RIGHT_ARROW) {
-      if (this.isLastStep()) {
-        this.close();
-      } else {
-        this.next();
-      }
-    } else if (event.keyCode === KEY_CODE.LEFT_ARROW) {
-      this.prev();
-    } else if (event.keyCode === KEY_CODE.ESCAPE_KEY) {
-      this.close();
+        if (event.key === 'ArrowRight' || event.keyCode === KEY_CODE.RIGHT_ARROW) {
+            if (this.isLastStep()) {
+                this.close();
+            } else {
+                this.next();
+            }
+        } else if (event.key === 'ArrowLeft' || event.keyCode === KEY_CODE.LEFT_ARROW) {
+            this.prev();
+        } else if (event.key === 'Escape' || event.keyCode === KEY_CODE.ESCAPE_KEY) {
+            this.close();
+        }
     }
-  }
 
     prev() {
         this.joyrideStepService.prev();

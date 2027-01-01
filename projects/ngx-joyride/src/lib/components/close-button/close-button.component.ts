@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 
 @Component({
     selector: 'joy-close-button',
-    template: `<svg viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg">
+    standalone: true,
+    template: `<svg aria-hidden="true" viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg">
                 <line x1="1" y1="24" 
                     x2="24" y2="1" 
                     stroke="black" 

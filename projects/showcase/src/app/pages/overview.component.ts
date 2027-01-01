@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { JoyrideDirective } from 'ngx-joyride';
 import { TourConfigService } from '../tour-config.service';
 
 type IssueCategory = 'Bug' | 'UI' | 'a11y' | 'Release';
@@ -17,6 +20,8 @@ interface IssueItem {
 
 @Component({
   selector: 'showcase-overview',
+  standalone: true,
+  imports: [CommonModule, FormsModule, JoyrideDirective],
   template: `
     <div class="view-head">
       <div class="view-head__title">
@@ -27,7 +32,7 @@ interface IssueItem {
       <span
         class="step-anchor"
         joyrideStep="createIssueBtn"
-        title="Call out actions"
+        joyrideTitle="Call out actions"
         [stepContent]="quickCreateTpl"
       >
         <button type="button" class="btn btn--secondary btn--sm" (click)="openCreator()">
@@ -110,8 +115,8 @@ interface IssueItem {
           class="list-item"
           role="listitem"
           joyrideStep="issueRow"
-          title="Highlight interactive rows"
-          text="Anchor steps to table rows, toolbars, or inline controls with automatic scrolling and spotlight framing."
+          joyrideTitle="Highlight interactive rows"
+          joyrideText="Anchor steps to table rows, toolbars, or inline controls with automatic scrolling and spotlight framing."
         >
           <ng-container *ngTemplateOutlet="issueItemTpl; context: { $implicit: issue }"></ng-container>
         </div>
@@ -193,8 +198,8 @@ interface IssueItem {
 
     <joyrideStep
       joyrideStep="finishModal"
-      title="Tour complete"
-      text="You walked through three Angular Router views with one configuration call. Open View code above to copy the TypeScript snippet."
+      joyrideTitle="Tour complete"
+      joyrideText="You walked through three Angular Router views with one configuration call. Open View code above to copy the TypeScript snippet."
       stepPosition="center"
     ></joyrideStep>
   `,

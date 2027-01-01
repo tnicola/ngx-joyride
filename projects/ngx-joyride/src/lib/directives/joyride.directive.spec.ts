@@ -2,6 +2,7 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { JoyrideDirective } from './joyride.directive';
 import { JoyrideStepsContainerService } from '../services/joyride-steps-container.service';
 import { JoyrideStepsContainerServiceFake } from '../test/fake/joyride-steps-container-fake.service';
+import { of, Subject } from 'rxjs';
 import {
     Component,
     DebugElement,
@@ -78,7 +79,8 @@ describe('JorideDirective', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            declarations: [JoyrideDirective, HostComponent, HostComponentFixed, HostComponentNotFixed],
+            declarations: [HostComponent, HostComponentFixed, HostComponentNotFixed],
+            imports: [JoyrideDirective],
             providers: [
                 { provide: DomRefService, useClass: DomRefServiceFake },
                 { provide: JoyrideStepsContainerService, useClass: JoyrideStepsContainerServiceFake },
@@ -91,16 +93,16 @@ describe('JorideDirective', () => {
     function initDirective() {
         joyDirectiveDebugElement = fixture.debugElement.query(By.directive(JoyrideDirective));
         joyDirective = joyDirectiveDebugElement.injector.get(JoyrideDirective) as JoyrideDirective;
-        stepContainerService = TestBed.get(JoyrideStepsContainerService);
-        routerService = TestBed.get(Router);
-        domRefService = TestBed.get(DomRefService);
+        stepContainerService = TestBed.inject(JoyrideStepsContainerService) as unknown as JoyrideStepsContainerServiceFake;
+        routerService = TestBed.inject(Router) as unknown as RouterFake;
+        domRefService = TestBed.inject(DomRefService) as unknown as DomRefServiceFake;
         domRefService.getNativeWindow.and.returnValue(FAKE_WINDOW);
     }
 
     beforeEach(() => {
         fixture = TestBed.createComponent(HostComponent);
         hostComponent = fixture.componentInstance;
-        templatesService = TestBed.get(TemplatesService);
+        templatesService = TestBed.inject(TemplatesService) as unknown as TemplatesFakeService;
         initDirective();
     });
 
@@ -373,4 +375,114 @@ describe('JorideDirective', () => {
             expect(stepContainerService.removeStep).toHaveBeenCalledWith(addedStep);
         });
     });
+
+    describe('joyrideTitle and joyrideText aliases', () => {
+        it('should prefer joyrideTitle and joyrideText over title and text without setting native title attribute', () => {
+            @Component({
+                standalone: true,
+                imports: [JoyrideDirective],
+                template: `<div joyrideStep="aliasStep" joyrideTitle="Alias Title" joyrideText="Alias Text">Target</div>`
+            })
+            class AliasHostComponent {}
+
+            const aliasFixture = TestBed.createComponent(AliasHostComponent);
+            stepContainerService.addStep.calls.reset();
+            aliasFixture.detectChanges();
+
+            const targetEl: HTMLElement = aliasFixture.nativeElement.querySelector('div');
+            expect(targetEl.getAttribute('title')).toBeNull();
+
+            const addedStep: JoyrideStep = stepContainerService.addStep.calls.argsFor(0)[0];
+            let emittedTitle: string;
+            let emittedText: string;
+            addedStep.title.subscribe(t => (emittedTitle = t));
+            addedStep.text.subscribe(t => (emittedText = t));
+            expect(emittedTitle).toBe('Alias Title');
+            expect(emittedText).toBe('Alias Text');
+        });
+
+        it('should support Observable joyrideTitle/joyrideText and unsubscribe previous observable on change', () => {
+            const title1$ = new Subject<string>();
+            const title2$ = new Subject<string>();
+            let latestTitle: string;
+            joyDirective['step'].title.subscribe(t => (latestTitle = t));
+
+            joyDirective.joyrideTitle = title1$;
+            joyDirective.ngOnChanges({
+                joyrideTitle: new SimpleChange(undefined, title1$, false)
+            });
+            title1$.next('First');
+            expect(latestTitle).toBe('First');
+
+            joyDirective.joyrideTitle = title2$;
+            joyDirective.ngOnChanges({
+                joyrideTitle: new SimpleChange(title1$, title2$, false)
+            });
+            title1$.next('Stale');
+            expect(latestTitle).toBe('First');
+
+            title2$.next('Second');
+            expect(latestTitle).toBe('Second');
+        });
+
+        it('should support string fallback when joyrideTitle is cleared and fall back to title', () => {
+            let latestTitle: string;
+            joyDirective['step'].title.subscribe(t => (latestTitle = t));
+
+            joyDirective.title = 'Fallback Title';
+            joyDirective.joyrideTitle = 'Preferred Title';
+            joyDirective.ngOnChanges({
+                joyrideTitle: new SimpleChange(undefined, 'Preferred Title', false)
+            });
+            expect(latestTitle).toBe('Preferred Title');
+
+            joyDirective.joyrideTitle = undefined;
+            joyDirective.ngOnChanges({
+                joyrideTitle: new SimpleChange('Preferred Title', undefined, false)
+            });
+            expect(latestTitle).toBe('Fallback Title');
+        });
+
+        it('should support Observable joyrideText', () => {
+            let latestText: string;
+            joyDirective['step'].text.subscribe(t => (latestText = t));
+
+            joyDirective.joyrideText = of('Observable body');
+            joyDirective.ngOnChanges({
+                joyrideText: new SimpleChange(undefined, joyDirective.joyrideText, false)
+            });
+            expect(latestText).toBe('Observable body');
+        });
+    });
+
+    describe('optional Router', () => {
+        it('should default step.route to empty string when Router is not provided', () => {
+            TestBed.resetTestingModule();
+            TestBed.configureTestingModule({
+                imports: [HostComponentNotFixedStandalone],
+                providers: [
+                    { provide: DomRefService, useClass: DomRefServiceFake },
+                    { provide: JoyrideStepsContainerService, useClass: JoyrideStepsContainerServiceFake },
+                    { provide: TemplatesService, useClass: TemplatesFakeService }
+                ]
+            }).compileComponents();
+
+            const noRouterFixture = TestBed.createComponent(HostComponentNotFixedStandalone);
+            const domFake = TestBed.inject(DomRefService) as unknown as DomRefServiceFake;
+            domFake.getNativeWindow.and.returnValue(FAKE_WINDOW);
+            const containerFake = TestBed.inject(JoyrideStepsContainerService) as unknown as JoyrideStepsContainerServiceFake;
+
+            noRouterFixture.detectChanges();
+
+            const addedStep: JoyrideStep = containerFake.addStep.calls.argsFor(0)[0];
+            expect(addedStep.route).toBe('');
+        });
+    });
 });
+
+@Component({
+    standalone: true,
+    imports: [JoyrideDirective],
+    template: `<div joyrideStep="noRouterStep" joyrideTitle="No Router">Test</div>`
+})
+class HostComponentNotFixedStandalone {}

@@ -1,14 +1,18 @@
 # This config is equivalent to both the '.circleci/extended/orb-free.yml' and the base '.circleci/config.yml'
 version: 2.1
 
+orbs:
+  browser-tools: circleci/browser-tools@2.4.3
+
 jobs:
   ci-pipeline:
     docker:
-      - image: circleci/node:16-browsers
+      - image: cimg/node:22.14-browsers
         environment:
-          CHROME_BIN: /usr/bin/google-chrome 
+          CHROME_BIN: /usr/bin/google-chrome
     steps:
       - checkout
+      - browser-tools/install_chrome
       - run:
           name: install
           command: npm ci
@@ -16,7 +20,10 @@ jobs:
           name: test
           command: npm run test:unit:ci
       - run:
-          name: build
+          name: build library
+          command: npx ng build ngx-joyride --configuration production
+      - run:
+          name: build demo
           command: npm run build
       - run:
           name: integration tests

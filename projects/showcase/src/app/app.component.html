@@ -2,7 +2,7 @@
   <div class="container site-header__inner">
     <a class="brand" routerLink="/overview" queryParamsHandling="merge">
       <span class="brand__name">ngx-joyride</span>
-      <span class="brand__version">v2.5</span>
+      <span class="brand__version">v3.0</span>
     </a>
 
     <nav class="site-nav" aria-label="Primary">
@@ -53,8 +53,8 @@
           <div
             class="controls-inner"
             joyrideStep="tourControls"
-            title="Configure options live"
-            text="Switch theme colors, default position, counters, and button labels before launching a tour."
+            joyrideTitle="Configure options live"
+            joyrideText="Switch theme colors, default position, counters, and button labels before launching a tour."
           >
           <div class="controls-row">
             <div class="control-group">
@@ -279,11 +279,11 @@
             type="button"
             class="segmented__item"
             role="tab"
-            [class.is-active]="quickStartTab === 'module'"
-            [attr.aria-selected]="quickStartTab === 'module'"
-            (click)="selectQuickStart('module')"
+            [class.is-active]="quickStartTab === 'standalone'"
+            [attr.aria-selected]="quickStartTab === 'standalone'"
+            (click)="selectQuickStart('standalone')"
           >
-            Module
+            Standalone
           </button>
           <button
             type="button"
@@ -304,6 +304,16 @@
             (click)="selectQuickStart('service')"
           >
             Service
+          </button>
+          <button
+            type="button"
+            class="segmented__item"
+            role="tab"
+            [class.is-active]="quickStartTab === 'module'"
+            [attr.aria-selected]="quickStartTab === 'module'"
+            (click)="selectQuickStart('module')"
+          >
+            NgModule
           </button>
         </div>
         <button type="button" class="btn btn--ghost btn--sm" (click)="copyText(quickStartSnippets[quickStartTab], 'quickstart')">

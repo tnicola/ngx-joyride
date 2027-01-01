@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { JoyrideDirective } from 'ngx-joyride';
 import {
   STEP_POSITIONS,
   StepPositionOption,
@@ -7,10 +10,12 @@ import {
   TourConfigService
 } from './tour-config.service';
 
-type QuickStartTab = 'module' | 'template' | 'service';
+type QuickStartTab = 'standalone' | 'template' | 'service' | 'module';
 
 @Component({
   selector: 'showcase-root',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive, JoyrideDirective],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
@@ -23,36 +28,38 @@ export class AppComponent implements OnInit {
   liveCodeCopied = false;
   quickStartCopied = false;
   showCodeDrawer = false;
-  quickStartTab: QuickStartTab = 'module';
+  quickStartTab: QuickStartTab = 'standalone';
 
   readonly quickStartSnippets: Record<QuickStartTab, string> = {
-    module: `import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { JoyrideModule } from 'ngx-joyride';
-import { AppComponent } from './app.component';
+    standalone: `import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { provideJoyride } from 'ngx-joyride';
+import { AppComponent } from './app/app.component';
 
-@NgModule({
-  declarations: [AppComponent],
-  imports: [
-    BrowserModule,
-    JoyrideModule.forRoot(),
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideRouter([]),
+    provideJoyride(),
   ],
-  bootstrap: [AppComponent],
-})
-export class AppModule {}`,
+});
+
+// In any standalone component:
+// imports: [JoyrideDirective]`,
     template: `<button
   joyrideStep="welcomeStep"
-  title="Create your first project"
-  text="Highlight any element with a single directive."
+  joyrideTitle="Create your first project"
+  joyrideText="Highlight any element with a single directive."
   stepPosition="bottom"
 >
   Create project
 </button>`,
     service: `import { Component } from '@angular/core';
-import { JoyrideService } from 'ngx-joyride';
+import { JoyrideDirective, JoyrideService } from 'ngx-joyride';
 
 @Component({
   selector: 'app-root',
+  standalone: true,
+  imports: [JoyrideDirective],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
@@ -66,7 +73,21 @@ export class AppComponent {
       showPrevButton: true,
     });
   }
-}`
+}`,
+    module: `import { NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { JoyrideModule } from 'ngx-joyride';
+import { AppComponent } from './app.component';
+
+@NgModule({
+  declarations: [AppComponent],
+  imports: [
+    BrowserModule,
+    JoyrideModule.forRoot(),
+  ],
+  bootstrap: [AppComponent],
+})
+export class AppModule {}`
   };
 
   constructor(
@@ -78,7 +99,7 @@ export class AppComponent {
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       const qs = params.get('qs');
-      if (qs === 'module' || qs === 'template' || qs === 'service') {
+      if (qs === 'standalone' || qs === 'template' || qs === 'service' || qs === 'module') {
         this.quickStartTab = qs;
       }
     });
@@ -96,7 +117,7 @@ export class AppComponent {
     this.quickStartTab = tab;
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { qs: tab === 'module' ? null : tab },
+      queryParams: { qs: tab === 'standalone' ? null : tab },
       queryParamsHandling: 'merge',
       replaceUrl: true
     });
